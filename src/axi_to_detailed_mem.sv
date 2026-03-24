@@ -326,6 +326,7 @@ module axi_to_detailed_mem #(
   ) i_fork (
     .clk_i,
     .rst_ni,
+    .clr_i   ( 1'b0                               ),
     .valid_i ( arb_valid                            ),
     .ready_o ( arb_ready                            ),
     .valid_o ({sel_valid, meta_valid, m2s_req_valid}),
@@ -342,6 +343,7 @@ module axi_to_detailed_mem #(
   ) i_sel_buf (
     .clk_i,
     .rst_ni,
+    .clr_i      ( 1'b0 ),
     .flush_i    ( 1'b0                    ),
     .testmode_i ( 1'b0                    ),
     .data_i     ({sel_b,        sel_r    }),
@@ -360,6 +362,7 @@ module axi_to_detailed_mem #(
   ) i_meta_buf (
     .clk_i,
     .rst_ni,
+    .clr_i      ( 1'b0 ),
     .flush_i    ( 1'b0           ),
     .testmode_i ( 1'b0           ),
     .data_i     ( meta           ),
@@ -485,6 +488,7 @@ module axi_to_detailed_mem #(
   ) i_fork_dynamic (
     .clk_i,
     .rst_ni,
+    .clr_i        ( 1'b0                                   ),
     .valid_i      ( mem_join_valid                         ),
     .ready_o      ( mem_join_ready                         ),
     .sel_i        ({sel_buf_b,          sel_buf_r         }),
@@ -879,6 +883,7 @@ module mem_stream_to_banks_detailed #(
     ) i_ft_reg (
       .clk_i,
       .rst_ni,
+      .clr_i      ( 1'b0 ),
       .flush_i    ( 1'b0          ),
       .testmode_i ( 1'b0          ),
       .usage_o    (),
@@ -924,6 +929,7 @@ module mem_stream_to_banks_detailed #(
     ) i_dead_write_fifo (
       .clk_i,
       .rst_ni,
+      .clr_i      ( 1'b0 ),
       .flush_i    ( 1'b0                             ),
       .testmode_i ( 1'b0                             ),
       .full_o     ( dead_write_fifo_full             ),
@@ -951,6 +957,7 @@ module mem_stream_to_banks_detailed #(
     ) i_ft_reg (
       .clk_i,
       .rst_ni,
+      .clr_i      ( 1'b0 ),
       .flush_i    ( 1'b0                                              ),
       .testmode_i ( 1'b0                                              ),
       .usage_o    (),

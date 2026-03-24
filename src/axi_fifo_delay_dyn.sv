@@ -332,7 +332,7 @@ module stream_fifo_delay_dyn #(
   ) i_counter (
     .clk_i      ( clk_i     ),
     .rst_ni     ( rst_ni    ),
-    .clear_i    ( 1'b0      ),
+    .clr_i      ( 1'b0      ),
     .en_i       ( 1'b1      ),
     .load_i     ( 1'b0      ),
     .down_i     ( 1'b0      ),
@@ -381,6 +381,7 @@ module stream_fifo_delay_dyn #(
   ) data_fifo (
     .clk_i      ( clk_i           ),
     .rst_ni     ( rst_ni          ),
+    .clr_i      ( 1'b0            ),
     .flush_i    ( 1'b0            ),
     .testmode_i ( 1'b0            ),
     .data_i     ( payload_i       ),
@@ -433,6 +434,7 @@ module stream_fifo_delay_dyn #(
   ) deadline_fifo (
     .clk_i      ( clk_i           ),
     .rst_ni     ( rst_ni          ),
+    .clr_i      ( 1'b0            ),
     .flush_i    ( 1'b0            ),
     .testmode_i ( 1'b0            ),
     .data_i     ( tail_deadline   ),

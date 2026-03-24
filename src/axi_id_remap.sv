@@ -76,6 +76,8 @@ module axi_id_remap #(
   input  logic      clk_i,
   /// Asynchronous reset, active low
   input  logic      rst_ni,
+  /// Synchronous clear
+  input  logic      clr_i,
   /// Slave port request
   input  slv_req_t  slv_req_i,
   /// Slave port response

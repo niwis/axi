@@ -24,6 +24,7 @@ module axi_demux_id_counters #(
 ) (
   input  logic                 clk_i,   // Clock
   input  logic                 rst_ni,  // Asynchronous reset active low
+  input  logic                 clr_i,   // Synchronous clear
   // lookup
   input  logic [AxiIdBits-1:0] lookup_axi_id_i,
   output mst_port_select_t     lookup_mst_select_o,
@@ -115,7 +116,7 @@ module axi_demux_id_counters #(
     ) i_in_flight_cnt (
       .clk_i      ( clk_i     ),
       .rst_ni     ( rst_ni    ),
-      .clear_i    ( 1'b0      ),
+      .clr_i      ( clr_i     ),
       .en_i       ( cnt_en    ),
       .load_i     ( 1'b0      ),
       .down_i     ( cnt_down  ),
@@ -128,7 +129,7 @@ module axi_demux_id_counters #(
     assign cnt_full[i] = overflow | (&in_flight);
 
     // holds the selection signal for this id
-    `FFLARN(mst_select_q[i], push_mst_select_i, push_en[i], '0, clk_i, rst_ni)
+    `FFLARNC(mst_select_q[i], push_mst_select_i, push_en[i], clr_i, '0, clk_i, rst_ni)
 
 // pragma translate_off
 `ifndef VERILATOR

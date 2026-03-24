@@ -34,6 +34,8 @@
 /// bursts (i.e., a burst started by an AW with ATOP other than 0) and none between atomic bursts
 /// and non-atomic bursts [E2.1.4]. That is, **an atomic burst may never have the same ID as any
 /// other write or read burst that is in-flight at the same time**.
+`include "common_cells/registers.svh"
+
 module axi_atop_filter #(
   /// AXI ID width
   parameter int unsigned AxiIdWidth = 0,
@@ -48,6 +50,8 @@ module axi_atop_filter #(
   input  logic      clk_i,
   /// Asynchronous reset, active low
   input  logic      rst_ni,
+  /// Synchronous clear
+  input  logic      clr_i,
   /// Slave port request
   input  axi_req_t  slv_req_i,
   /// Slave port response
@@ -329,28 +333,18 @@ module axi_atop_filter #(
     end
   end
 
-  always_ff @(posedge clk_i, negedge rst_ni) begin
-    if (!rst_ni) begin
-      id_q <= '0;
-      r_beats_q <= '0;
-      r_state_q <= R_RESET;
-      w_cnt_q <= '{default: '0};
-      w_state_q <= W_RESET;
-    end else begin
-      id_q <= id_d;
-      r_beats_q <= r_beats_d;
-      r_state_q <= r_state_d;
-      w_cnt_q <= w_cnt_d;
-      w_state_q <= w_state_d;
-    end
-  end
+  `FFARNC(id_q, id_d, clr_i, '0, clk_i, rst_ni)
+  `FFARNC(r_beats_q, r_beats_d, clr_i, '0, clk_i, rst_ni)
+  `FFARNC(r_state_q, r_state_d, clr_i, R_RESET, clk_i, rst_ni)
+  `FFARNC(w_cnt_q, w_cnt_d, clr_i, '{default: '0}, clk_i, rst_ni)
+  `FFARNC(w_state_q, w_state_d, clr_i, W_RESET, clk_i, rst_ni)
 
   stream_register #(
     .T(r_resp_cmd_t)
   ) r_resp_cmd (
     .clk_i      (clk_i),
     .rst_ni     (rst_ni),
-    .clr_i      (1'b0),
+    .clr_i      (clr_i),
     .testmode_i (1'b0),
     .valid_i    (r_resp_cmd_push_valid),
     .ready_o    (r_resp_cmd_push_ready),
@@ -392,6 +386,8 @@ module axi_atop_filter_intf #(
   input  logic    clk_i,
   /// Asynchronous reset, active low
   input  logic    rst_ni,
+  /// Synchronous clear
+  input  logic    clr_i,
   /// Slave interface port
   AXI_BUS.Slave   slv,
   /// Master interface port
@@ -431,6 +427,7 @@ module axi_atop_filter_intf #(
   ) i_axi_atop_filter (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req  ),
     .slv_resp_o ( slv_resp ),
     .mst_req_o  ( mst_req  ),

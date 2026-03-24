@@ -100,6 +100,7 @@ module axi_lite_lfsr #(
     ) i_stream_fifo_w_b (
         .clk_i,
         .rst_ni,
+        .clr_i      ( 1'b0               ),
         .testmode_i,
         .flush_i    ( 1'b0                ),
         .usage_o    ( /* NOT CONNECTED */ ),

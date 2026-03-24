@@ -60,6 +60,7 @@ module axi_lite_mux #(
     ) i_aw_spill_reg (
       .clk_i   ( clk_i                    ),
       .rst_ni  ( rst_ni                   ),
+      .clr_i   ( 1'b0                    ),
       .valid_i ( slv_reqs_i[0].aw_valid   ),
       .ready_o ( slv_resps_o[0].aw_ready  ),
       .data_i  ( slv_reqs_i[0].aw         ),
@@ -73,6 +74,7 @@ module axi_lite_mux #(
     ) i_w_spill_reg (
       .clk_i   ( clk_i                   ),
       .rst_ni  ( rst_ni                  ),
+      .clr_i   ( 1'b0                   ),
       .valid_i ( slv_reqs_i[0].w_valid   ),
       .ready_o ( slv_resps_o[0].w_ready  ),
       .data_i  ( slv_reqs_i[0].w         ),
@@ -86,6 +88,7 @@ module axi_lite_mux #(
     ) i_b_spill_reg (
       .clk_i   ( clk_i                  ),
       .rst_ni  ( rst_ni                 ),
+      .clr_i   ( 1'b0                  ),
       .valid_i ( mst_resp_i.b_valid     ),
       .ready_o ( mst_req_o.b_ready      ),
       .data_i  ( mst_resp_i.b           ),
@@ -99,6 +102,7 @@ module axi_lite_mux #(
     ) i_ar_spill_reg (
       .clk_i   ( clk_i                    ),
       .rst_ni  ( rst_ni                   ),
+      .clr_i   ( 1'b0                    ),
       .valid_i ( slv_reqs_i[0].ar_valid   ),
       .ready_o ( slv_resps_o[0].ar_ready  ),
       .data_i  ( slv_reqs_i[0].ar         ),
@@ -112,6 +116,7 @@ module axi_lite_mux #(
     ) i_r_spill_reg (
       .clk_i   ( clk_i                  ),
       .rst_ni  ( rst_ni                 ),
+      .clr_i   ( 1'b0                  ),
       .valid_i ( mst_resp_i.r_valid     ),
       .ready_o ( mst_req_o.r_ready      ),
       .data_i  ( mst_resp_i.r           ),
@@ -204,6 +209,7 @@ module axi_lite_mux #(
     ) i_aw_arbiter (
       .clk_i  ( clk_i          ),
       .rst_ni ( rst_ni         ),
+      .clr_i  ( 1'b0           ),
       .flush_i( 1'b0           ),
       .rr_i   ( '0             ),
       .req_i  ( slv_aw_valids  ),
@@ -256,6 +262,7 @@ module axi_lite_mux #(
     ) i_w_fifo (
       .clk_i     ( clk_i        ),
       .rst_ni    ( rst_ni       ),
+      .clr_i     ( 1'b0         ),
       .flush_i   ( 1'b0         ),
       .testmode_i( test_i       ),
       .full_o    ( w_fifo_full  ),
@@ -273,6 +280,7 @@ module axi_lite_mux #(
     ) i_aw_spill_reg (
       .clk_i   ( clk_i               ),
       .rst_ni  ( rst_ni              ),
+      .clr_i   ( 1'b0              ),
       .valid_i ( mst_aw_valid        ),
       .ready_o ( mst_aw_ready        ),
       .data_i  ( mst_aw_chan         ),
@@ -300,6 +308,7 @@ module axi_lite_mux #(
     ) i_b_fifo (
       .clk_i     ( clk_i        ),
       .rst_ni    ( rst_ni       ),
+      .clr_i     ( 1'b0         ),
       .flush_i   ( 1'b0         ),
       .testmode_i( test_i       ),
       .full_o    ( b_fifo_full  ),
@@ -317,6 +326,7 @@ module axi_lite_mux #(
     ) i_w_spill_reg (
       .clk_i   ( clk_i              ),
       .rst_ni  ( rst_ni             ),
+      .clr_i   ( 1'b0             ),
       .valid_i ( mst_w_valid        ),
       .ready_o ( mst_w_ready        ),
       .data_i  ( mst_w_chan         ),
@@ -342,6 +352,7 @@ module axi_lite_mux #(
     ) i_b_spill_reg (
       .clk_i   ( clk_i              ),
       .rst_ni  ( rst_ni             ),
+      .clr_i   ( 1'b0             ),
       .valid_i ( mst_resp_i.b_valid ),
       .ready_o ( mst_req_o.b_ready  ),
       .data_i  ( mst_resp_i.b       ),
@@ -367,6 +378,7 @@ module axi_lite_mux #(
     ) i_ar_arbiter (
       .clk_i  ( clk_i          ),
       .rst_ni ( rst_ni         ),
+      .clr_i  ( 1'b0           ),
       .flush_i( 1'b0           ),
       .rr_i   ( '0             ),
       .req_i  ( slv_ar_valids  ),
@@ -391,6 +403,7 @@ module axi_lite_mux #(
     ) i_r_fifo (
       .clk_i     ( clk_i        ),
       .rst_ni    ( rst_ni       ),
+      .clr_i     ( 1'b0         ),
       .flush_i   ( 1'b0         ),
       .testmode_i( test_i       ),
       .full_o    ( r_fifo_full  ),
@@ -408,6 +421,7 @@ module axi_lite_mux #(
     ) i_ar_spill_reg (
       .clk_i   ( clk_i               ),
       .rst_ni  ( rst_ni              ),
+      .clr_i   ( 1'b0              ),
       .valid_i ( mst_ar_valid        ),
       .ready_o ( mst_ar_ready        ),
       .data_i  ( mst_ar_chan         ),
@@ -433,6 +447,7 @@ module axi_lite_mux #(
     ) i_r_spill_reg (
       .clk_i   ( clk_i              ),
       .rst_ni  ( rst_ni             ),
+      .clr_i   ( 1'b0             ),
       .valid_i ( mst_resp_i.r_valid ),
       .ready_o ( mst_req_o.r_ready  ),
       .data_i  ( mst_resp_i.r       ),

@@ -139,6 +139,7 @@ module axi_lite_dw_converter #(
     ) i_spill_register_aw (
       .clk_i,
       .rst_ni,
+      .clr_i   ( 1'b0               ),
       .valid_i ( slv_req_i.aw_valid  ),
       .ready_o ( slv_res_o.aw_ready  ),
       .data_i  ( slv_req_i.aw        ),
@@ -171,6 +172,7 @@ module axi_lite_dw_converter #(
     ) i_spill_register_w (
       .clk_i,
       .rst_ni,
+      .clr_i   ( 1'b0              ),
       .valid_i ( slv_req_i.w_valid  ),
       .ready_o ( slv_res_o.w_ready  ),
       .data_i  ( slv_req_i.w        ),
@@ -230,6 +232,7 @@ module axi_lite_dw_converter #(
     ) i_spill_register_ar (
       .clk_i,
       .rst_ni,
+      .clr_i   ( 1'b0               ),
       .valid_i ( slv_req_i.ar_valid  ),
       .ready_o ( slv_res_o.ar_ready  ),
       .data_i  ( slv_req_i.ar        ),
@@ -344,6 +347,7 @@ module axi_lite_dw_converter #(
     ) i_fifo_w_sel (
       .clk_i,
       .rst_ni,
+      .clr_i      ( 1'b0         ),
       .flush_i    ( 1'b0         ),
       .testmode_i ( 1'b0         ),
       .full_o     ( w_full       ),
@@ -426,6 +430,7 @@ module axi_lite_dw_converter #(
     ) i_fifo_r_sel (
       .clk_i,
       .rst_ni,
+      .clr_i      ( 1'b0         ),
       .flush_i    ( 1'b0         ),
       .testmode_i ( 1'b0         ),
       .full_o     ( r_full       ),

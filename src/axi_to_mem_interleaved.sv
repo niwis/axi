@@ -227,6 +227,7 @@ module axi_to_mem_interleaved #(
     ) i_rr_arb_tree (
       .clk_i    ( clk_i                          ),
       .rst_ni   ( rst_ni                         ),
+      .clr_i    ( 1'b0                           ),
       .flush_i  ( 1'b0                           ),
       .rr_i     (  '0                            ),
       .req_i    ( { r_mem_req[i], w_mem_req[i] } ),
@@ -245,6 +246,7 @@ module axi_to_mem_interleaved #(
     ) i_fifo_v3_response_trgt_store (
       .clk_i      ( clk_i                       ),
       .rst_ni     ( rst_ni                      ),
+      .clr_i      ( 1'b0                        ),
       .flush_i    ( 1'b0                        ),
       .testmode_i ( 1'b0                        ),
       .full_o     ( fifo_full[i]                ),

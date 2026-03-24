@@ -183,6 +183,7 @@ module axi_lite_from_mem #(
   ) i_fifo_rsp_mux (
     .clk_i,
     .rst_ni,
+    .clr_i      ( 1'b0            ),
     .flush_i    ( 1'b0            ),
     .testmode_i ( 1'b0            ),
     .full_o     ( fifo_full       ),

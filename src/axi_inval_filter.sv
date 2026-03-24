@@ -19,6 +19,7 @@ module axi_inval_filter #(
   ) (
     input logic clk_i,
     input logic rst_ni,
+    input logic clr_i,
     input logic en_i,
 
     // Input / Slave Port
@@ -121,6 +122,9 @@ module axi_inval_filter #(
     if (!rst_ni) begin
       state_q        <= Idle;
       inval_offset_q <= '0;
+    end else if (clr_i) begin
+      state_q        <= Idle;
+      inval_offset_q <= '0;
     end else begin
       state_q        <= state_d;
       inval_offset_q <= inval_offset_d;
@@ -134,6 +138,7 @@ module axi_inval_filter #(
   ) i_aw_fifo (
     .clk_i      ( clk_i         ),
     .rst_ni     ( rst_ni        ),
+    .clr_i      ( clr_i         ),
     .flush_i    ( 1'b0          ),
     .testmode_i ( 1'b0          ),
     .full_o     ( aw_fifo_full  ),

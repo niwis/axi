@@ -55,6 +55,7 @@ module axi_demux_simple #(
 ) (
   input  logic                          clk_i,
   input  logic                          rst_ni,
+  input  logic                          clr_i,
   input  logic                          test_i,
   // Slave Port
   input  axi_req_t                      slv_req_i,
@@ -195,7 +196,7 @@ module axi_demux_simple #(
 
     // lock the valid signal, as the selection gets pushed into the W FIFO on first assertion,
     // prevent further pushing
-    `FFLARN(lock_aw_valid_q, lock_aw_valid_d, load_aw_lock, '0, clk_i, rst_ni)
+    `FFLARNC(lock_aw_valid_q, lock_aw_valid_d, load_aw_lock, clr_i, '0, clk_i, rst_ni)
 
     if (UniqueIds) begin : gen_unique_ids_aw
       // If the `UniqueIds` parameter is set, each write transaction has an ID that is unique among
@@ -214,6 +215,7 @@ module axi_demux_simple #(
       ) i_aw_id_counter (
         .clk_i                        ( clk_i                          ),
         .rst_ni                       ( rst_ni                         ),
+        .clr_i                        ( clr_i                          ),
         .lookup_axi_id_i              ( slv_req_i.aw.id[0+:AxiLookBits] ),
         .lookup_mst_select_o          ( lookup_aw_select               ),
         .lookup_mst_select_occupied_o ( aw_select_occupied             ),
@@ -240,7 +242,7 @@ module axi_demux_simple #(
     ) i_counter_open_w (
       .clk_i,
       .rst_ni,
-      .clear_i    ( 1'b0                  ),
+      .clr_i      ( clr_i                 ),
       .en_i       ( w_cnt_up ^ w_cnt_down ),
       .load_i     ( 1'b0                  ),
       .down_i     ( w_cnt_down            ),
@@ -249,7 +251,7 @@ module axi_demux_simple #(
       .overflow_o ( /*not used*/          )
     );
 
-    `FFLARN(w_select_q, slv_aw_select_i, w_cnt_up, select_t'(0), clk_i, rst_ni)
+    `FFLARNC(w_select_q, slv_aw_select_i, w_cnt_up, clr_i, select_t'(0), clk_i, rst_ni)
     assign w_select       = (|w_open) ? w_select_q : slv_aw_select_i;
     assign w_select_valid = w_cnt_up | (|w_open);
 
@@ -271,6 +273,7 @@ module axi_demux_simple #(
     ) i_b_mux (
       .clk_i  ( clk_i         ),
       .rst_ni ( rst_ni        ),
+      .clr_i  ( clr_i         ),
       .flush_i( 1'b0          ),
       .rr_i   ( '0            ),
       .req_i  ( mst_b_valids  ),
@@ -341,7 +344,7 @@ module axi_demux_simple #(
     end
 
     // this ff is needed so that ar does not get de-asserted if an atop gets injected
-    `FFLARN(lock_ar_valid_q, lock_ar_valid_d, load_ar_lock, '0, clk_i, rst_ni)
+    `FFLARNC(lock_ar_valid_q, lock_ar_valid_d, load_ar_lock, clr_i, '0, clk_i, rst_ni)
 
     if (UniqueIds) begin : gen_unique_ids_ar
       // If the `UniqueIds` parameter is set, each read transaction has an ID that is unique among
@@ -360,6 +363,7 @@ module axi_demux_simple #(
       ) i_ar_id_counter (
         .clk_i                        ( clk_i                                       ),
         .rst_ni                       ( rst_ni                                      ),
+        .clr_i                        ( clr_i                                       ),
         .lookup_axi_id_i              ( slv_req_i.ar.id[0+:AxiLookBits]             ),
         .lookup_mst_select_o          ( lookup_ar_select                            ),
         .lookup_mst_select_occupied_o ( ar_select_occupied                          ),
@@ -390,6 +394,7 @@ module axi_demux_simple #(
     ) i_r_mux (
       .clk_i  ( clk_i         ),
       .rst_ni ( rst_ni        ),
+      .clr_i  ( clr_i         ),
       .flush_i( 1'b0          ),
       .rr_i   ( '0            ),
       .req_i  ( mst_r_valids  ),

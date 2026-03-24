@@ -41,6 +41,7 @@ module axi_burst_splitter #(
 ) (
   input  logic  clk_i,
   input  logic  rst_ni,
+  input  logic  clr_i,
 
   // Input / Slave Port
   input  axi_req_t  slv_req_i,
@@ -83,6 +84,7 @@ module axi_burst_splitter #(
   ) i_axi_burst_splitter_gran (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .len_limit_i ( 8'h00 ),
     .slv_req_i,
     .slv_resp_o,

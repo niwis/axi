@@ -64,6 +64,7 @@ module axi_demux #(
 ) (
   input  logic                          clk_i,
   input  logic                          rst_ni,
+  input  logic                          clr_i,
   input  logic                          test_i,
   // Slave Port
   input  axi_req_t                      slv_req_i,
@@ -92,6 +93,7 @@ module axi_demux #(
   ) i_aw_spill_reg (
     .clk_i,
     .rst_ni,
+    .clr_i   ( 1'b0                 ),
     .valid_i ( slv_req_i.aw_valid    ),
     .ready_o ( slv_aw_ready_chan     ),
     .data_i  ( slv_req_i.aw          ),
@@ -105,6 +107,7 @@ module axi_demux #(
   ) i_aw_select_spill_reg (
     .clk_i,
     .rst_ni,
+    .clr_i   ( 1'b0                 ),
     .valid_i ( slv_req_i.aw_valid    ),
     .ready_o ( slv_aw_ready_sel      ),
     .data_i  ( slv_aw_select_i       ),
@@ -122,6 +125,7 @@ module axi_demux #(
   ) i_w_spill_reg (
     .clk_i,
     .rst_ni,
+    .clr_i   ( 1'b0                ),
     .valid_i ( slv_req_i.w_valid    ),
     .ready_o ( slv_resp_o.w_ready   ),
     .data_i  ( slv_req_i.w          ),
@@ -135,6 +139,7 @@ module axi_demux #(
   ) i_ar_spill_reg (
     .clk_i,
     .rst_ni,
+    .clr_i   ( 1'b0                 ),
     .valid_i ( slv_req_i.ar_valid    ),
     .ready_o ( slv_ar_ready_chan     ),
     .data_i  ( slv_req_i.ar          ),
@@ -148,6 +153,7 @@ module axi_demux #(
   ) i_ar_sel_spill_reg (
     .clk_i,
     .rst_ni,
+    .clr_i   ( 1'b0                 ),
     .valid_i ( slv_req_i.ar_valid    ),
     .ready_o ( slv_ar_ready_sel      ),
     .data_i  ( slv_ar_select_i       ),
@@ -165,6 +171,7 @@ module axi_demux #(
   ) i_b_spill_reg (
     .clk_i,
     .rst_ni,
+    .clr_i   ( 1'b0               ),
     .valid_i ( slv_resp_cut.b_valid ),
     .ready_o ( slv_req_cut.b_ready  ),
     .data_i  ( slv_resp_cut.b       ),
@@ -178,6 +185,7 @@ module axi_demux #(
   ) i_r_spill_reg (
     .clk_i,
     .rst_ni,
+    .clr_i   ( 1'b0               ),
     .valid_i ( slv_resp_cut.r_valid ),
     .ready_o ( slv_req_cut.r_ready  ),
     .data_i  ( slv_resp_cut.r       ),

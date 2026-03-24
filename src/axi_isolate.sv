@@ -62,6 +62,8 @@ module axi_isolate #(
   input  logic      clk_i,
   /// Asynchronous reset, active low
   input  logic      rst_ni,
+  /// Synchronous clear
+  input  logic      clr_i,
   /// Slave port request
   input  axi_req_t  slv_req_i,
   /// Slave port response
@@ -115,6 +117,7 @@ module axi_isolate #(
     ) i_axi_demux (
       .clk_i,
       .rst_ni,
+      .clr_i,
       .test_i          ( 1'b0       ),
       .slv_req_i,
       .slv_aw_select_i ( isolated_o ),

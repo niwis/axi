@@ -38,6 +38,7 @@ module axi_dw_upsizer #(
   ) (
     input  logic          clk_i,
     input  logic          rst_ni,
+    input  logic          clr_i,
     // Slave interface
     input  axi_slv_req_t  slv_req_i,
     output axi_slv_resp_t slv_resp_o,
@@ -102,6 +103,7 @@ module axi_dw_upsizer #(
   ) i_slv_r_arb (
     .clk_i  (clk_i             ),
     .rst_ni (rst_ni            ),
+    .clr_i  (clr_i             ),
     .flush_i(1'b0              ),
     .rr_i   ('0                ),
     .req_i  (slv_r_valid_tran  ),
@@ -138,6 +140,7 @@ module axi_dw_upsizer #(
   ) i_slv_ar_arb (
     .clk_i  (clk_i                                       ),
     .rst_ni (rst_ni                                      ),
+    .clr_i  (clr_i                                       ),
     .flush_i(1'b0                                        ),
     .rr_i   ('0                                          ),
     .req_i  ({inject_aw_into_ar_req, slv_req_i.ar_valid} ),
@@ -164,6 +167,7 @@ module axi_dw_upsizer #(
   ) i_mst_ar_arb (
     .clk_i  (clk_i            ),
     .rst_ni (rst_ni           ),
+    .clr_i  (clr_i            ),
     .flush_i(1'b0             ),
     .rr_i   ('0               ),
     .req_i  (mst_ar_valid_tran),
@@ -221,6 +225,7 @@ module axi_dw_upsizer #(
   ) i_axi_demux (
     .clk_i          (clk_i                      ),
     .rst_ni         (rst_ni                     ),
+    .clr_i          (clr_i                      ),
     .test_i         (1'b0                       ),
     .mst_reqs_o     ({axi_err_req, mst_req_o}   ),
     .mst_resps_i    ({axi_err_resp, mst_resp_i} ),
@@ -544,6 +549,9 @@ module axi_dw_upsizer #(
       if (!rst_ni) begin
         r_state_q <= R_IDLE;
         r_req_q   <= '0    ;
+      end else if (clr_i) begin
+        r_state_q <= R_IDLE;
+        r_req_q   <= '0    ;
       end else begin
         r_state_q <= r_state_d;
         r_req_q   <= r_req_d  ;
@@ -738,6 +746,9 @@ module axi_dw_upsizer #(
 
   always_ff @(posedge clk_i or negedge rst_ni) begin
     if (!rst_ni) begin
+      w_state_q <= W_IDLE;
+      w_req_q   <= '0    ;
+    end else if (clr_i) begin
       w_state_q <= W_IDLE;
       w_req_q   <= '0    ;
     end else begin

@@ -39,6 +39,7 @@ module axi_burst_unwrap #(
 ) (
   input  logic  clk_i,
   input  logic  rst_ni,
+  input  logic  clr_i,
 
   // Input / Slave Port
   input  axi_req_t  slv_req_i,
@@ -85,6 +86,7 @@ module axi_burst_unwrap #(
   ) i_demux_supported_vs_unsupported (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i           ( 1'b0                          ),
     .slv_req_i,
     .slv_aw_select_i  ( sel_aw_unsupported            ),
@@ -123,6 +125,7 @@ module axi_burst_unwrap #(
   ) i_err_slv (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i     ( 1'b0              ),
     .slv_req_i  ( unsupported_req   ),
     .slv_resp_o ( unsupported_resp  )
@@ -143,6 +146,7 @@ module axi_burst_unwrap #(
   ) i_axi_burst_unwrap_aw_chan (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .ax_i           ( act_req.aw                         ),
     .ax_valid_i     ( act_req.aw_valid                   ),
     .ax_ready_o     ( act_resp.aw_ready                  ),
@@ -284,6 +288,7 @@ module axi_burst_unwrap #(
   ) i_axi_burst_unwrap_ar_chan (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .ax_i           ( act_req.ar               ),
     .ax_valid_i     ( act_req.ar_valid         ),
     .ax_ready_o     ( act_resp.ar_ready        ),
@@ -353,12 +358,12 @@ module axi_burst_unwrap #(
   // --------------------------------------------------
   // Flip-Flops
   // --------------------------------------------------
-  `FFARN(b_err_q, b_err_d, 1'b0, clk_i, rst_ni)
-  `FFARN(b_state_q, b_state_d, BReady, clk_i, rst_ni)
-  `FFARN(r_last_q, r_last_d, 1'b0, clk_i, rst_ni)
-  `FFARN(r_state_q, r_state_d, RFeedthrough, clk_i, rst_ni)
-  `FFARN(w_last_q, w_last_d, 1'b0, clk_i, rst_ni)
-  `FFARN(w_state_q, w_state_d, WReady, clk_i, rst_ni)
+  `FFARNC(b_err_q, b_err_d, clr_i, 1'b0, clk_i, rst_ni)
+  `FFARNC(b_state_q, b_state_d, clr_i, BReady, clk_i, rst_ni)
+  `FFARNC(r_last_q, r_last_d, clr_i, 1'b0, clk_i, rst_ni)
+  `FFARNC(r_state_q, r_state_d, clr_i, RFeedthrough, clk_i, rst_ni)
+  `FFARNC(w_last_q, w_last_d, clr_i, 1'b0, clk_i, rst_ni)
+  `FFARNC(w_state_q, w_state_d, clr_i, WReady, clk_i, rst_ni)
 
   // --------------------------------------------------
   // Assumptions and assertions
@@ -398,6 +403,7 @@ module axi_burst_unwrap_ax_chan #(
 ) (
   input  logic                clk_i,
   input  logic                rst_ni,
+  input  logic                clr_i,
 
   input  chan_t               ax_i,
   input  logic                ax_valid_i,
@@ -426,6 +432,7 @@ module axi_burst_unwrap_ax_chan #(
   ) i_axi_burst_counters0 (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .alloc_id_i    ( ax_i.id          ),
     .alloc_len_i   ( alloc_len_0      ),
     .alloc_req_i   ( cnt_alloc_req[0] ),
@@ -451,6 +458,7 @@ module axi_burst_unwrap_ax_chan #(
   ) i_axi_burst_counters1 (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .alloc_id_i    ( 1'b0             ),
     .alloc_len_i   ( ax_o.len         ),
     .alloc_req_i   ( cnt_alloc_req[1] ),
@@ -533,8 +541,8 @@ module axi_burst_unwrap_ax_chan #(
   end
 
   // registers
-  `FFARN(ax_q, ax_d, '0, clk_i, rst_ni)
-  `FFARN(state_q, state_d, Idle, clk_i, rst_ni)
+  `FFARNC(ax_q, ax_d, clr_i, '0, clk_i, rst_ni)
+  `FFARNC(state_q, state_d, clr_i, Idle, clk_i, rst_ni)
 endmodule
 
 /// Internal module of [`axi_burst_splitter`](module.axi_burst_splitter) to order transactions.
@@ -545,6 +553,7 @@ module axi_burst_counters #(
 ) (
   input  logic          clk_i,
   input  logic          rst_ni,
+  input  logic          clr_i,
 
   input  id_t           alloc_id_i,
   input  axi_pkg::len_t alloc_len_i,
@@ -572,7 +581,7 @@ module axi_burst_counters #(
     ) i_cnt (
       .clk_i,
       .rst_ni,
-      .clear_i    ( 1'b0       ),
+      .clr_i,
       .en_i       ( cnt_dec[i] ),
       .load_i     ( cnt_set[i] ),
       .down_i     ( 1'b1       ),
@@ -602,6 +611,7 @@ module axi_burst_counters #(
   ) i_idq (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .inp_id_i         ( alloc_id_i    ),
     .inp_data_i       ( cnt_free_idx  ),
     .inp_req_i        ( idq_inp_req   ),
@@ -649,6 +659,6 @@ module axi_burst_counters #(
   end
 
   // registers
-  `FFARN(err_q, err_d, '0, clk_i, rst_ni)
+  `FFARNC(err_q, err_d, clr_i, '0, clk_i, rst_ni)
 
 endmodule

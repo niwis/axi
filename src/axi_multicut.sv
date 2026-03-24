@@ -32,6 +32,7 @@ module axi_multicut #(
 ) (
   input  logic      clk_i,   // Clock
   input  logic      rst_ni,  // Asynchronous reset active low
+  input  logic      clr_i, // Synchronous clear active high
   // slave port
   input  axi_req_t  slv_req_i,
   output axi_resp_t slv_resp_o,

@@ -45,6 +45,7 @@ module axi_burst_splitter_gran #(
 ) (
   input  logic  clk_i,
   input  logic  rst_ni,
+  input  logic  clr_i,
 
   // length
   input  axi_pkg::len_t len_limit_i,
@@ -74,6 +75,7 @@ module axi_burst_splitter_gran #(
   ) i_axi_multicut (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i ,
     .slv_resp_o,
     .mst_req_o   ( slv_req  ),
@@ -92,6 +94,7 @@ module axi_burst_splitter_gran #(
   ) i_demux_supported_vs_unsupported (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i           ( 1'b0                          ),
     .slv_req_i        ( slv_req ),
     .slv_aw_select_i  ( sel_aw_unsupported            ),
@@ -148,6 +151,7 @@ module axi_burst_splitter_gran #(
   ) i_err_slv (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i     ( 1'b0              ),
     .slv_req_i  ( unsupported_req   ),
     .slv_resp_o ( unsupported_resp  )
@@ -167,6 +171,7 @@ module axi_burst_splitter_gran #(
   ) i_axi_burst_splitter_gran_aw_chan (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .len_limit_i,
     .ax_i           ( act_req.aw           ),
     .ax_valid_i     ( act_req.aw_valid     ),
@@ -298,6 +303,7 @@ module axi_burst_splitter_gran #(
   ) i_axi_burst_splitter_gran_ar_chan (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .len_limit_i,
     .ax_i           ( act_req.ar          ),
     .ax_valid_i     ( act_req.ar_valid    ),
@@ -384,12 +390,12 @@ module axi_burst_splitter_gran #(
   // --------------------------------------------------
   // Flip-Flops
   // --------------------------------------------------
-  `FFARN(b_err_q, b_err_d, 1'b0, clk_i, rst_ni)
-  `FFARN(b_state_q, b_state_d, BReady, clk_i, rst_ni)
-  `FFARN(r_last_q, r_last_d, 1'b0, clk_i, rst_ni)
-  `FFARN(r_state_q, r_state_d, RFeedthrough, clk_i, rst_ni)
-  `FFARN(w_len_q, w_len_d, 8'h00, clk_i, rst_ni)
-  `FFARN(w_len_vld_q, w_len_vld_d, 1'b0, clk_i, rst_ni)
+  `FFARNC(b_err_q, b_err_d, clr_i, 1'b0, clk_i, rst_ni)
+  `FFARNC(b_state_q, b_state_d, clr_i, BReady, clk_i, rst_ni)
+  `FFARNC(r_last_q, r_last_d, clr_i, 1'b0, clk_i, rst_ni)
+  `FFARNC(r_state_q, r_state_d, clr_i, RFeedthrough, clk_i, rst_ni)
+  `FFARNC(w_len_q, w_len_d, clr_i, 8'h00, clk_i, rst_ni)
+  `FFARNC(w_len_vld_q, w_len_vld_d, clr_i, 1'b0, clk_i, rst_ni)
 
   // --------------------------------------------------
   // Assumptions and assertions
@@ -434,6 +440,7 @@ module axi_burst_splitter_gran_ax_chan #(
 ) (
   input  logic          clk_i,
   input  logic          rst_ni,
+  input  logic          clr_i,
 
   // length
   input  axi_pkg::len_t len_limit_i,
@@ -473,6 +480,7 @@ module axi_burst_splitter_gran_ax_chan #(
   ) i_axi_burst_splitter_gran_counters (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .alloc_id_i     ( ax_i.id       ),
     .alloc_len_i    ( ax_i.len      ),
     .alloc_req_i    ( cnt_alloc_req ),
@@ -572,9 +580,9 @@ module axi_burst_splitter_gran_ax_chan #(
   end
 
   // registers
-  `FFARN(ax_q, ax_d, '0, clk_i, rst_ni)
-  `FFARN(state_q, state_d, Idle, clk_i, rst_ni)
-  `FFARN(num_beats_q, num_beats_d, 9'h000, clk_i, rst_ni)
+  `FFARNC(ax_q, ax_d, clr_i, '0, clk_i, rst_ni)
+  `FFARNC(state_q, state_d, clr_i, Idle, clk_i, rst_ni)
+  `FFARNC(num_beats_q, num_beats_d, clr_i, 9'h000, clk_i, rst_ni)
 endmodule
 
 
@@ -591,6 +599,7 @@ module axi_burst_splitter_gran_counters #(
 ) (
   input  logic          clk_i,
   input  logic          rst_ni,
+  input  logic          clr_i,
 
   input  id_t           alloc_id_i,
   input  axi_pkg::len_t alloc_len_i,
@@ -627,6 +636,7 @@ module axi_burst_splitter_gran_counters #(
     ) i_spill_register_alloc (
       .clk_i,
       .rst_ni,
+      .clr_i,
       .valid_i ( alloc_req_i   ),
       .ready_o ( alloc_gnt_o   ),
       .data_i  ( alloc_pld_in  ),
@@ -652,14 +662,14 @@ module axi_burst_splitter_gran_counters #(
     ) i_cnt (
       .clk_i,
       .rst_ni,
-      .clear_i    ( cnt_clr[i]   ),
-      .en_i       ( cnt_dec[i]   ),
-      .load_i     ( cnt_set[i]   ),
-      .down_i     ( 1'b1         ),
-      .delta_i    ( cnt_delta_i  ),
-      .d_i        ( cnt_inp      ),
-      .q_o        ( cnt_oup[i]   ),
-      .overflow_o ( cnt_clr[i]   )
+      .clr_i      ( cnt_clr[i] | clr_i ),
+      .en_i       ( cnt_dec[i]         ),
+      .load_i     ( cnt_set[i]         ),
+      .down_i     ( 1'b1               ),
+      .delta_i    ( cnt_delta_i        ),
+      .d_i        ( cnt_inp            ),
+      .q_o        ( cnt_oup[i]         ),
+      .overflow_o ( cnt_clr[i]         )
     );
     assign cnt_free[i] = (cnt_oup[i] == '0);
   end
@@ -684,6 +694,7 @@ module axi_burst_splitter_gran_counters #(
   ) i_idq (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .inp_id_i         ( alloc_pld_out.id ),
     .inp_data_i       ( cnt_free_idx  ),
     .inp_req_i        ( idq_inp_req   ),
@@ -731,7 +742,7 @@ module axi_burst_splitter_gran_counters #(
   end
 
   // registers
-  `FFARN(err_q, err_d, '0, clk_i, rst_ni)
+  `FFARNC(err_q, err_d, clr_i, '0, clk_i, rst_ni)
 
   `ifndef VERILATOR
   // pragma translate_off

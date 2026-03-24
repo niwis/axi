@@ -28,6 +28,7 @@ module axi_err_slv #(
 ) (
   input  logic      clk_i,   // Clock
   input  logic      rst_ni,  // Asynchronous reset active low
+  input  logic      clr_i,   // Synchronous clear
   input  logic      test_i,  // Testmode enable
   // slave port
   input  axi_req_t  slv_req_i,
@@ -51,6 +52,7 @@ module axi_err_slv #(
     ) i_atop_filter (
       .clk_i,
       .rst_ni,
+      .clr_i,
       .slv_req_i  ( slv_req_i   ),
       .slv_resp_o ( slv_resp_o  ),
       .mst_req_o  ( err_req     ),
@@ -94,6 +96,7 @@ module axi_err_slv #(
   ) i_w_fifo (
     .clk_i      ( clk_i             ),
     .rst_ni     ( rst_ni            ),
+    .clr_i      ( clr_i             ),
     .flush_i    ( 1'b0              ),
     .testmode_i ( test_i            ),
     .full_o     ( w_fifo_full       ),
@@ -127,6 +130,7 @@ module axi_err_slv #(
   ) i_b_fifo (
     .clk_i      ( clk_i        ),
     .rst_ni     ( rst_ni       ),
+    .clr_i      ( clr_i        ),
     .flush_i    ( 1'b0         ),
     .testmode_i ( test_i       ),
     .full_o     ( b_fifo_full  ),
@@ -169,6 +173,7 @@ module axi_err_slv #(
   ) i_r_fifo (
     .clk_i     ( clk_i        ),
     .rst_ni    ( rst_ni       ),
+    .clr_i     ( clr_i        ),
     .flush_i   ( 1'b0         ),
     .testmode_i( test_i       ),
     .full_o    ( r_fifo_full  ),
@@ -223,6 +228,8 @@ module axi_err_slv #(
   always_ff @(posedge clk_i, negedge rst_ni) begin
     if (!rst_ni) begin
       r_busy_q <= '0;
+    end else if (clr_i) begin
+      r_busy_q <= '0;
     end else if (r_busy_load) begin
       r_busy_q <= r_busy_d;
     end
@@ -233,7 +240,7 @@ module axi_err_slv #(
   ) i_r_counter (
     .clk_i     ( clk_i           ),
     .rst_ni    ( rst_ni          ),
-    .clear_i   ( r_cnt_clear     ),
+    .clr_i     ( r_cnt_clear | clr_i ),
     .en_i      ( r_cnt_en        ),
     .load_i    ( r_cnt_load      ),
     .down_i    ( 1'b1            ),
