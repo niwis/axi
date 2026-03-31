@@ -30,4 +30,4 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           slang-flags: '-f sources.flist --top axi_synth_bench -f .github/workflows/slang-flags.f'
-          reviewdog-reporter: 'github-actions'
+          reviewdog-reporter: 'github-annotations'
