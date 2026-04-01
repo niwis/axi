@@ -13,6 +13,7 @@
 // - Thomas Benz <tbenz@iis.ee.ethz.ch>
 
 `include "axi/assign.svh"
+`include "common_cells/registers.svh"
 /// Synthesizable test module comparing two AXI channels of the same type
 /// This module is meant to be used in FPGA-based verification.
 module axi_bus_compare #(
@@ -171,7 +172,7 @@ module axi_bus_compare #(
     ) i_stream_fork_aw_a (
         .clk_i,
         .rst_ni,
-        .clr_i   ( 1'b0   ),
+        .clr_i,
         .valid_i ( axi_a_req_i.aw_valid                        ),
         .ready_o ( axi_a_rsp_o.aw_ready                        ),
         .valid_o ( {fifo_sel_valid_aw_a, axi_a_req_o.aw_valid} ),
@@ -183,7 +184,7 @@ module axi_bus_compare #(
     ) i_stream_fork_w_a (
         .clk_i,
         .rst_ni,
-        .clr_i   ( 1'b0   ),
+        .clr_i,
         .valid_i ( axi_a_req_i.w_valid                       ),
         .ready_o ( axi_a_rsp_o.w_ready                       ),
         .valid_o ( {fifo_sel_valid_w_a, axi_a_req_o.w_valid} ),
@@ -195,7 +196,7 @@ module axi_bus_compare #(
     ) i_stream_fork_b_a (
         .clk_i,
         .rst_ni,
-        .clr_i   ( 1'b0   ),
+        .clr_i,
         .valid_i ( axi_a_rsp_i.b_valid                       ),
         .ready_o ( axi_a_req_o.b_ready                       ),
         .valid_o ( {fifo_sel_valid_b_a, axi_a_rsp_o.b_valid} ),
@@ -207,7 +208,7 @@ module axi_bus_compare #(
     ) i_stream_fork_ar_a (
         .clk_i,
         .rst_ni,
-        .clr_i   ( 1'b0   ),
+        .clr_i,
         .valid_i ( axi_a_req_i.ar_valid                        ),
         .ready_o ( axi_a_rsp_o.ar_ready                        ),
         .valid_o ( {fifo_sel_valid_ar_a, axi_a_req_o.ar_valid} ),
@@ -219,7 +220,7 @@ module axi_bus_compare #(
     ) i_stream_fork_r_a (
         .clk_i,
         .rst_ni,
-        .clr_i   ( 1'b0   ),
+        .clr_i,
         .valid_i ( axi_a_rsp_i.r_valid                       ),
         .ready_o ( axi_a_req_o.r_ready                       ),
         .valid_o ( {fifo_sel_valid_r_a, axi_a_rsp_o.r_valid} ),
@@ -240,7 +241,7 @@ module axi_bus_compare #(
         ) i_stream_fifo_aw_a (
             .clk_i,
             .rst_ni,
-            .clr_i      ( 1'b0 ),
+            .clr_i,
             .testmode_i,
             .flush_i    ( 1'b0                                                ),
             .usage_o    ( /* NOT CONNECTED */                                 ),
@@ -260,7 +261,7 @@ module axi_bus_compare #(
         ) i_stream_fifo_b_a (
             .clk_i,
             .rst_ni,
-            .clr_i      ( 1'b0 ),
+            .clr_i,
             .testmode_i,
             .flush_i    ( 1'b0                                              ),
             .usage_o    ( /* NOT CONNECTED */                               ),
@@ -280,7 +281,7 @@ module axi_bus_compare #(
         ) i_stream_fifo_ar_a (
             .clk_i,
             .rst_ni,
-            .clr_i      ( 1'b0 ),
+            .clr_i,
             .testmode_i,
             .flush_i    ( 1'b0                                                ),
             .usage_o    ( /* NOT CONNECTED */                                 ),
@@ -301,6 +302,7 @@ module axi_bus_compare #(
             ) i_stream_fifo_w_size (
                 .clk_i,
                 .rst_ni,
+                .clr_i,
                 .testmode_i,
                 .flush_i   ( 1'b0 ),
                 .usage_o   (),
@@ -311,19 +313,12 @@ module axi_bus_compare #(
                 .valid_o   (),
                 .ready_i   ( fifo_cmp_valid_r_a[id] & fifo_cmp_valid_r_b[id] & fifo_cmp_data_r_a[id].last )
             );
-            always_ff @(posedge clk_i or negedge rst_ni) begin : proc_r_increment
-                if(!rst_ni) begin
-                    r_increment[id] <= '0;
-                end else begin
-                    if (fifo_cmp_valid_r_a[id] && fifo_cmp_valid_r_b[id]) begin
-                        if (fifo_cmp_data_r_a[id].last) begin
-                            r_increment[id] <= '0;
-                        end else begin
-                            r_increment[id] <= r_increment[id] + 2**r_size[id] - ((r_offset[id]+r_increment[id])%(2**r_size[id]));
-                        end
-                    end
-                end
-            end
+
+            logic [$clog2(DataWidth/8)-1:0] r_increment_d;
+            assign r_increment_d = fifo_cmp_data_r_a[id].last ? '0
+              : r_increment[id] + 2**r_size[id] - ((r_offset[id]+r_increment[id])%(2**r_size[id]));
+            `FFARNC(r_increment[id], r_increment_d, clr_i, '0, clk_i, rst_ni)
+
             assign r_lower[id] = r_offset[id] + r_increment[id];
         end else begin : gen_no_size
             assign r_offset[id] = '0;
@@ -340,7 +335,7 @@ module axi_bus_compare #(
         ) i_stream_fifo_r_a (
             .clk_i,
             .rst_ni,
-            .clr_i      ( 1'b0 ),
+            .clr_i,
             .testmode_i,
             .flush_i    ( 1'b0                                              ),
             .usage_o    ( /* NOT CONNECTED */                               ),
@@ -362,7 +357,7 @@ module axi_bus_compare #(
         ) i_stream_fifo_w_size (
             .clk_i,
             .rst_ni,
-            .clr_i      ( 1'b0 ),
+            .clr_i,
             .testmode_i,
             .flush_i   ( 1'b0 ),
             .usage_o   (),
@@ -373,19 +368,10 @@ module axi_bus_compare #(
             .valid_o   (),
             .ready_i   ( fifo_cmp_valid_w_a & fifo_cmp_valid_w_b & fifo_cmp_data_w_a.last )
         );
-        always_ff @(posedge clk_i or negedge rst_ni) begin : proc_w_increment
-            if(!rst_ni) begin
-                w_increment <= '0;
-            end else begin
-                if (fifo_cmp_valid_w_a && fifo_cmp_valid_w_b) begin
-                    if (fifo_cmp_data_w_a.last) begin
-                        w_increment <= '0;
-                    end else begin
-                        w_increment <= (w_increment + 2**w_size) - ((w_offset+w_increment)%(2**w_size));
-                    end
-                end
-            end
-        end
+        logic [$clog2(DataWidth/8)-1:0] w_increment_d;
+        assign w_increment_d = fifo_cmp_data_w_a.last ? '0
+          : (w_increment + 2**w_size) - ((w_offset+w_increment)%(2**w_size));
+        `FFLARNC(w_increment, w_increment_d, fifo_cmp_valid_w_a && fifo_cmp_valid_w_b, clr_i, '0, clk_i, rst_ni)
         assign w_lower = w_offset + w_increment;
     end else begin : gen_no_size
         assign w_offset = '0;
@@ -401,7 +387,7 @@ module axi_bus_compare #(
     ) i_stream_fifo_w_a (
         .clk_i,
         .rst_ni,
-        .clr_i      ( 1'b0 ),
+        .clr_i,
         .testmode_i,
         .flush_i    ( 1'b0                                    ),
         .usage_o    ( /* NOT CONNECTED */                     ),
@@ -461,7 +447,7 @@ module axi_bus_compare #(
     ) i_stream_fork_aw_b (
         .clk_i,
         .rst_ni,
-        .clr_i   ( 1'b0   ),
+        .clr_i,
         .valid_i ( axi_b_req_i.aw_valid                        ),
         .ready_o ( axi_b_rsp_o.aw_ready                        ),
         .valid_o ( {fifo_sel_valid_aw_b, axi_b_req_o.aw_valid} ),
@@ -473,7 +459,7 @@ module axi_bus_compare #(
     ) i_stream_fork_w_b (
         .clk_i,
         .rst_ni,
-        .clr_i   ( 1'b0   ),
+        .clr_i,
         .valid_i ( axi_b_req_i.w_valid                       ),
         .ready_o ( axi_b_rsp_o.w_ready                       ),
         .valid_o ( {fifo_sel_valid_w_b, axi_b_req_o.w_valid} ),
@@ -485,7 +471,7 @@ module axi_bus_compare #(
     ) i_stream_fork_b_b (
         .clk_i,
         .rst_ni,
-        .clr_i   ( 1'b0   ),
+        .clr_i,
         .valid_i ( axi_b_rsp_i.b_valid                       ),
         .ready_o ( axi_b_req_o.b_ready                       ),
         .valid_o ( {fifo_sel_valid_b_b, axi_b_rsp_o.b_valid} ),
@@ -497,7 +483,7 @@ module axi_bus_compare #(
     ) i_stream_fork_ar_b (
         .clk_i,
         .rst_ni,
-        .clr_i   ( 1'b0   ),
+        .clr_i,
         .valid_i ( axi_b_req_i.ar_valid                        ),
         .ready_o ( axi_b_rsp_o.ar_ready                        ),
         .valid_o ( {fifo_sel_valid_ar_b, axi_b_req_o.ar_valid} ),
@@ -509,7 +495,7 @@ module axi_bus_compare #(
     ) i_stream_fork_r_b (
         .clk_i,
         .rst_ni,
-        .clr_i   ( 1'b0   ),
+        .clr_i,
         .valid_i ( axi_b_rsp_i.r_valid                       ),
         .ready_o ( axi_b_req_o.r_ready                       ),
         .valid_o ( {fifo_sel_valid_r_b, axi_b_rsp_o.r_valid} ),
@@ -530,7 +516,7 @@ module axi_bus_compare #(
         ) i_stream_fifo_aw_b (
             .clk_i,
             .rst_ni,
-            .clr_i      ( 1'b0 ),
+            .clr_i,
             .testmode_i,
             .flush_i    ( 1'b0                                                ),
             .usage_o    ( /* NOT CONNECTED */                                 ),
@@ -550,7 +536,7 @@ module axi_bus_compare #(
         ) i_stream_fifo_b_b (
             .clk_i,
             .rst_ni,
-            .clr_i      ( 1'b0 ),
+            .clr_i,
             .testmode_i,
             .flush_i    ( 1'b0                                               ),
             .usage_o    ( /* NOT CONNECTED */                                ),
@@ -570,7 +556,7 @@ module axi_bus_compare #(
         ) i_stream_fifo_ar_b (
             .clk_i,
             .rst_ni,
-            .clr_i      ( 1'b0 ),
+            .clr_i,
             .testmode_i,
             .flush_i    ( 1'b0                                                ),
             .usage_o    ( /* NOT CONNECTED */                                 ),
@@ -590,7 +576,7 @@ module axi_bus_compare #(
         ) i_stream_fifo_r_b (
             .clk_i,
             .rst_ni,
-            .clr_i      ( 1'b0 ),
+            .clr_i,
             .testmode_i,
             .flush_i    ( 1'b0                                               ),
             .usage_o    ( /* NOT CONNECTED */                                ),
@@ -611,7 +597,7 @@ module axi_bus_compare #(
     ) i_stream_fifo_w_b (
         .clk_i,
         .rst_ni,
-        .clr_i      ( 1'b0 ),
+        .clr_i,
         .testmode_i,
         .flush_i    ( 1'b0                                    ),
         .usage_o    ( /* NOT CONNECTED */                     ),
