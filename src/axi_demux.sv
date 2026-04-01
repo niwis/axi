@@ -93,7 +93,7 @@ module axi_demux #(
   ) i_aw_spill_reg (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0                 ),
+    .clr_i,
     .valid_i ( slv_req_i.aw_valid    ),
     .ready_o ( slv_aw_ready_chan     ),
     .data_i  ( slv_req_i.aw          ),
@@ -107,7 +107,7 @@ module axi_demux #(
   ) i_aw_select_spill_reg (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0                 ),
+    .clr_i,
     .valid_i ( slv_req_i.aw_valid    ),
     .ready_o ( slv_aw_ready_sel      ),
     .data_i  ( slv_aw_select_i       ),
@@ -125,7 +125,7 @@ module axi_demux #(
   ) i_w_spill_reg (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0                ),
+    .clr_i,
     .valid_i ( slv_req_i.w_valid    ),
     .ready_o ( slv_resp_o.w_ready   ),
     .data_i  ( slv_req_i.w          ),
@@ -139,7 +139,7 @@ module axi_demux #(
   ) i_ar_spill_reg (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0                 ),
+    .clr_i,
     .valid_i ( slv_req_i.ar_valid    ),
     .ready_o ( slv_ar_ready_chan     ),
     .data_i  ( slv_req_i.ar          ),
@@ -153,7 +153,7 @@ module axi_demux #(
   ) i_ar_sel_spill_reg (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0                 ),
+    .clr_i,
     .valid_i ( slv_req_i.ar_valid    ),
     .ready_o ( slv_ar_ready_sel      ),
     .data_i  ( slv_ar_select_i       ),
@@ -171,7 +171,7 @@ module axi_demux #(
   ) i_b_spill_reg (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0               ),
+    .clr_i,
     .valid_i ( slv_resp_cut.b_valid ),
     .ready_o ( slv_req_cut.b_ready  ),
     .data_i  ( slv_resp_cut.b       ),
@@ -185,7 +185,7 @@ module axi_demux #(
   ) i_r_spill_reg (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0               ),
+    .clr_i,
     .valid_i ( slv_resp_cut.r_valid ),
     .ready_o ( slv_req_cut.r_ready  ),
     .data_i  ( slv_resp_cut.r       ),
@@ -206,6 +206,7 @@ module axi_demux #(
   ) i_demux_simple (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i,
 
     .slv_req_i       ( slv_req_cut   ),
@@ -242,6 +243,7 @@ module axi_demux_intf #(
 ) (
   input  logic    clk_i,                 // Clock
   input  logic    rst_ni,                // Asynchronous reset active low
+  input  logic    clr_i,                 // Synchronous clear
   input  logic    test_i,                // Testmode enable
   input  select_t slv_aw_select_i,       // has to be stable, when aw_valid
   input  select_t slv_ar_select_i,       // has to be stable, when ar_valid
@@ -297,6 +299,7 @@ module axi_demux_intf #(
   ) i_axi_demux (
     .clk_i,   // Clock
     .rst_ni,  // Asynchronous reset active low
+    .clr_i,   // Synchronous clear
     .test_i,  // Testmode enable
     // slave port
     .slv_req_i       ( slv_req         ),

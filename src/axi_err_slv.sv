@@ -13,6 +13,8 @@
 // - Andreas Kurth <akurth@iis.ee.ethz.ch>
 // - Matheus Cavalcante <matheusd@iis.ee.ethz.ch>
 
+`include "common_cells/registers.svh"
+
 // AXI Error Slave: This module always responds with an AXI error for transactions that are sent to
 // it.  This module optionally supports ATOPs if the `ATOPs` parameter is set.
 
@@ -225,15 +227,7 @@ module axi_err_slv #(
     end
   end
 
-  always_ff @(posedge clk_i, negedge rst_ni) begin
-    if (!rst_ni) begin
-      r_busy_q <= '0;
-    end else if (clr_i) begin
-      r_busy_q <= '0;
-    end else if (r_busy_load) begin
-      r_busy_q <= r_busy_d;
-    end
-  end
+  `FFLARNC(r_busy_q, r_busy_d, r_busy_load, clr_i, '0, clk_i, rst_ni)
 
   counter #(
     .WIDTH     ($bits(axi_pkg::len_t))

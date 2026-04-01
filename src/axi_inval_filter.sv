@@ -118,18 +118,8 @@ module axi_inval_filter #(
     endcase
   end
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
-    if (!rst_ni) begin
-      state_q        <= Idle;
-      inval_offset_q <= '0;
-    end else if (clr_i) begin
-      state_q        <= Idle;
-      inval_offset_q <= '0;
-    end else begin
-      state_q        <= state_d;
-      inval_offset_q <= inval_offset_d;
-    end
-  end
+  `FFARNC(state_q, state_d, clr_i, Idle, clk_i, rst_ni)
+  `FFARNC(inval_offset_q, inval_offset_d, clr_i, '0, clk_i, rst_ni)
 
   fifo_v3 #(
     .FALL_THROUGH ( 1'b1      ),

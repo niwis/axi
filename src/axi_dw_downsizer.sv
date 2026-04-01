@@ -19,6 +19,7 @@
 // upon receiving a burst of such type.  The downsizer does support FIXED
 // bursts, but only if they consist of a single beat; it will answer with SLVERR
 // on multi-beat FIXED bursts.
+`include "common_cells/registers.svh"
 module axi_dw_downsizer #(
     parameter int unsigned AxiMaxReads         = 1    , // Number of outstanding reads
     parameter int unsigned AxiSlvPortDataWidth = 8    , // Data width of the slv port
@@ -654,18 +655,8 @@ module axi_dw_downsizer #(
       endcase
     end
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin
-      if (!rst_ni) begin
-        r_state_q <= R_IDLE;
-        r_req_q   <= '0    ;
-      end else if (clr_i) begin
-        r_state_q <= R_IDLE;
-        r_req_q   <= '0    ;
-      end else begin
-        r_state_q <= r_state_d;
-        r_req_q   <= r_req_d  ;
-      end
-    end
+    `FFARNC(r_state_q, r_state_d, clr_i, R_IDLE, clk_i, rst_ni)
+    `FFARNC(r_req_q, r_req_d, clr_i, '0, clk_i, rst_ni)
   end : gen_read_downsizer
 
   /***********
@@ -942,17 +933,7 @@ module axi_dw_downsizer #(
     end
   end
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
-    if (!rst_ni) begin
-      w_state_q <= W_IDLE;
-      w_req_q   <= '0    ;
-    end else if (clr_i) begin
-      w_state_q <= W_IDLE;
-      w_req_q   <= '0    ;
-    end else begin
-      w_state_q <= w_state_d;
-      w_req_q   <= w_req_d  ;
-    end
-  end
+  `FFARNC(w_state_q, w_state_d, clr_i, W_IDLE, clk_i, rst_ni)
+  `FFARNC(w_req_q, w_req_d, clr_i, '0, clk_i, rst_ni)
 
 endmodule : axi_dw_downsizer

@@ -138,6 +138,7 @@ module axi_isolate #(
     ) i_axi_err_slv (
       .clk_i,
       .rst_ni,
+      .clr_i,
       .test_i     ( 1'b0         ),
       .slv_req_i  ( demux_req[1] ),
       .slv_resp_o ( demux_rsp[1] )
@@ -157,6 +158,7 @@ module axi_isolate #(
   ) i_axi_isolate (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( demux_req[0] ),
     .slv_resp_o ( demux_rsp[0] ),
     .mst_req_o,
@@ -173,6 +175,7 @@ module axi_isolate_inner #(
 ) (
   input  logic      clk_i,
   input  logic      rst_ni,
+  input  logic      clr_i,
   input  axi_req_t  slv_req_i,
   output axi_resp_t slv_resp_o,
   output axi_req_t  mst_req_o,
@@ -203,11 +206,11 @@ module axi_isolate_inner #(
   cnt_t pending_ar_d,  pending_ar_q;
   logic update_ar_cnt;
 
-  `FFLARN(pending_aw_q, pending_aw_d, update_aw_cnt, '0, clk_i, rst_ni)
-  `FFLARN(pending_w_q, pending_w_d, update_w_cnt, '0, clk_i, rst_ni)
-  `FFLARN(pending_ar_q, pending_ar_d, update_ar_cnt, '0, clk_i, rst_ni)
-  `FFLARN(state_aw_q, state_aw_d, update_aw_state, Isolate, clk_i, rst_ni)
-  `FFLARN(state_ar_q, state_ar_d, update_ar_state, Isolate, clk_i, rst_ni)
+  `FFLARNC(pending_aw_q, pending_aw_d, update_aw_cnt, clr_i, '0, clk_i, rst_ni)
+  `FFLARNC(pending_w_q, pending_w_d, update_w_cnt, clr_i, '0, clk_i, rst_ni)
+  `FFLARNC(pending_ar_q, pending_ar_d, update_ar_cnt, clr_i, '0, clk_i, rst_ni)
+  `FFLARNC(state_aw_q, state_aw_d, update_aw_state, clr_i, Isolate, clk_i, rst_ni)
+  `FFLARNC(state_ar_q, state_ar_d, update_ar_state, clr_i, Isolate, clk_i, rst_ni)
 
   // Update counters.
   always_comb begin
@@ -430,6 +433,7 @@ module axi_isolate_intf #(
 ) (
   input  logic   clk_i,
   input  logic   rst_ni,
+  input  logic   clr_i,
   AXI_BUS.Slave  slv,
   AXI_BUS.Master mst,
   input  logic   isolate_i,
@@ -473,6 +477,7 @@ module axi_isolate_intf #(
   ) i_axi_isolate (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req  ),
     .slv_resp_o ( slv_resp ),
     .mst_req_o  ( mst_req  ),

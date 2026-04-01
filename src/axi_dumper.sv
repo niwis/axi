@@ -28,6 +28,7 @@ module axi_dumper #(
 ) (
   input logic clk_i,
   input logic rst_ni,
+  input logic clr_i,
   input axi_req_t axi_req_i,
   input axi_resp_t axi_resp_i
 );
@@ -174,6 +175,7 @@ module axi_dumper_intf #(
 ) (
   input logic clk_i,
   input logic rst_ni,
+  input logic clr_i,
   AXI_BUS_DV.Monitor axi_bus
 );
 
@@ -208,6 +210,7 @@ module axi_dumper_intf #(
   ) i_axi_dumper (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .axi_req_i  ( axi_req  ),
     .axi_resp_i ( axi_resp )
   );

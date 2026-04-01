@@ -33,6 +33,7 @@ module axi_fifo #(
 ) (
     input  logic      clk_i,  // Clock
     input  logic      rst_ni,  // Asynchronous reset active low
+    input  logic      clr_i,  // Synchronous clear
     input  logic      test_i,
     // slave port
     input  axi_req_t  slv_req_i,

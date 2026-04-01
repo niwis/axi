@@ -35,6 +35,7 @@ module axi_dw_converter #(
   ) (
     input  logic          clk_i,
     input  logic          rst_ni,
+    input  logic          clr_i,
     // Slave interface
     input  axi_slv_req_t  slv_req_i,
     output axi_slv_resp_t slv_resp_o,
@@ -69,6 +70,7 @@ module axi_dw_converter #(
     ) i_axi_dw_upsizer (
       .clk_i     (clk_i     ),
       .rst_ni    (rst_ni    ),
+      .clr_i     (clr_i     ),
       // Slave interface
       .slv_req_i (slv_req_i ),
       .slv_resp_o(slv_resp_o),
@@ -99,6 +101,7 @@ module axi_dw_converter #(
     ) i_axi_dw_downsizer (
       .clk_i     (clk_i     ),
       .rst_ni    (rst_ni    ),
+      .clr_i     (clr_i     ),
       // Slave interface
       .slv_req_i (slv_req_i ),
       .slv_resp_o(slv_resp_o),
@@ -125,6 +128,7 @@ module axi_dw_converter_intf #(
   ) (
     input          logic clk_i,
     input          logic rst_ni,
+    input          logic clr_i,
     AXI_BUS.Slave        slv,
     AXI_BUS.Master       mst
   );
@@ -179,6 +183,7 @@ module axi_dw_converter_intf #(
   ) i_axi_dw_converter (
     .clk_i      ( clk_i    ),
     .rst_ni     ( rst_ni   ),
+    .clr_i      ( clr_i    ),
     // slave port
     .slv_req_i  ( slv_req  ),
     .slv_resp_o ( slv_resp ),
