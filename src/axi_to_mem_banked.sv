@@ -68,6 +68,8 @@ module axi_to_mem_banked #(
   input  logic                        clk_i,
   /// Asynchronous reset, active low
   input  logic                        rst_ni,
+  /// Synchronous clear, active high
+  input  logic                        clr_i,
   /// Testmode enable
   input  logic                        test_i,
   /// AXI4+ATOP slave port, request struct
@@ -159,6 +161,7 @@ module axi_to_mem_banked #(
   ) i_axi_demux (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i,
     .slv_req_i       ( axi_req_i     ),
     .slv_aw_select_i ( WriteAccess   ),
@@ -196,6 +199,7 @@ module axi_to_mem_banked #(
     ) i_axi_to_mem (
       .clk_i,
       .rst_ni,
+      .clr_i,
       .busy_o       ( axi_to_mem_busy_o[i]            ),
       .axi_req_i    ( mem_axi_reqs[i]                 ),
       .axi_resp_o   ( mem_axi_resps[i]                ),
@@ -246,7 +250,7 @@ module axi_to_mem_banked #(
       ) i_shift_reg_rdata_mux (
         .clk_i,
         .rst_ni,
-        .clr_i  ( 1'b0        ),
+        .clr_i,
         .d_i    ( r_shift_inp ),
         .d_o    ( r_shift_oup )
       );
@@ -267,7 +271,7 @@ module axi_to_mem_banked #(
   ) i_stream_xbar (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0          ),
+    .clr_i,
     .flush_i ( 1'b0          ),
     .rr_i    ( '0            ),
     .data_i  ( inter_payload ),
@@ -347,6 +351,8 @@ module axi_to_mem_banked_intf #(
   input  logic                          clk_i,
   /// Asynchronous reset, active low
   input  logic                          rst_ni,
+  /// Synchronous clear, active high
+  input  logic                          clr_i,
   /// Testmode enable
   input  logic                          test_i,
   /// AXI4+ATOP slave port
@@ -409,6 +415,7 @@ module axi_to_mem_banked_intf #(
   ) i_axi_to_mem_banked (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i,
     .axi_to_mem_busy_o,
     .axi_req_i      ( mem_axi_req  ),
@@ -434,4 +441,3 @@ module axi_to_mem_banked_intf #(
 `endif
 // pragma translate_on
 endmodule
-

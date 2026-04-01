@@ -2617,6 +2617,7 @@ module axi_chan_logger #(
 ) (
   input logic     clk_i,     // Clock
   input logic     rst_ni,    // Asynchronous reset active low, when `1'b0` no sampling
+  input logic     clr_i,     // Synchronous clear active high
   input logic     end_sim_i, // end of simulation
   // AW channel
   input aw_chan_t aw_chan_i,

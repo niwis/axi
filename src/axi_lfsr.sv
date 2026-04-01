@@ -33,6 +33,8 @@ module axi_lfsr #(
     input  logic     clk_i,
     /// Active-low reset
     input  logic     rst_ni,
+    /// Clear
+    input  logic     clr_i,
     /// Testmode
     input  logic     testmode_i,
     /// AXI4 request struct
@@ -93,6 +95,7 @@ module axi_lfsr #(
     ) i_axi_to_axi_lite (
         .clk_i,
         .rst_ni,
+        .clr_i,
         .test_i     ( testmode_i   ),
         .slv_req_i  ( req_i        ),
         .slv_resp_o ( rsp_o        ),
@@ -107,6 +110,7 @@ module axi_lfsr #(
     ) i_axi_lite_lfsr (
         .clk_i,
         .rst_ni,
+        .clr_i,
         .testmode_i,
         .w_ser_data_i,
         .w_ser_data_o,

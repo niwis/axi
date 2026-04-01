@@ -42,6 +42,7 @@ import cf_math_pkg::idx_width;
 ) (
   input  logic                                                          clk_i,
   input  logic                                                          rst_ni,
+  input  logic                                                          clr_i,
   input  logic                                                          test_i,
   input  slv_req_t  [Cfg.NoSlvPorts-1:0]                                slv_ports_req_i,
   output slv_resp_t [Cfg.NoSlvPorts-1:0]                                slv_ports_resp_o,
@@ -210,6 +211,7 @@ import cf_math_pkg::idx_width;
     ) i_axi_demux (
       .clk_i,   // Clock
       .rst_ni,  // Asynchronous reset active low
+      .clr_i,   // Synchronous clear active high
       .test_i,  // Testmode enable
       .slv_req_i       ( slv_reqs_mod[i]     ),
       .slv_aw_select_i ( slv_aw_select       ),
@@ -231,6 +233,7 @@ import cf_math_pkg::idx_width;
     ) i_axi_err_slv (
       .clk_i,   // Clock
       .rst_ni,  // Asynchronous reset active low
+      .clr_i,   // Synchronous clear active high
       .test_i,  // Testmode enable
       // slave port
       .slv_req_i  ( slv_reqs[i][Cfg.NoMstPorts]   ),
@@ -257,6 +260,7 @@ import cf_math_pkg::idx_width;
         ) i_axi_err_slv (
           .clk_i,
           .rst_ni,
+          .clr_i,
           .test_i,
           .slv_req_i  ( slv_reqs[i][j]  ),
           .slv_resp_o ( slv_resps[i][j] )
@@ -292,6 +296,7 @@ import cf_math_pkg::idx_width;
     ) i_axi_mux (
       .clk_i,   // Clock
       .rst_ni,  // Asynchronous reset active low
+      .clr_i,   // Synchronous clear active high
       .test_i,  // Test Mode enable
       .slv_reqs_i  ( mst_reqs[i]         ),
       .slv_resps_o ( mst_resps[i]        ),
@@ -332,6 +337,7 @@ import cf_math_pkg::idx_width;
 ) (
   input  logic                                                      clk_i,
   input  logic                                                      rst_ni,
+  input  logic                                                      clr_i,
   input  logic                                                      test_i,
   AXI_BUS.Slave                                                     slv_ports [Cfg.NoSlvPorts-1:0],
   AXI_BUS.Master                                                    mst_ports [Cfg.NoMstPorts-1:0],
@@ -404,6 +410,7 @@ import cf_math_pkg::idx_width;
   ) i_interleaved_xbar (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i,
     .slv_ports_req_i  (slv_reqs ),
     .slv_ports_resp_o (slv_resps),

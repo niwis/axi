@@ -72,6 +72,8 @@ module axi_id_serialize #(
   input  logic      clk_i,
   /// Asynchronous reset, active low
   input  logic      rst_ni,
+  /// Synchronous clear, active high
+  input  logic      clr_i,
   /// Slave port request
   input  slv_req_t  slv_req_i,
   /// Slave port response
@@ -200,6 +202,7 @@ module axi_id_serialize #(
   ) i_axi_demux (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i          ( 1'b0                ),
     .slv_req_i       ( slv_req_i           ),
     .slv_aw_select_i ( slv_aw_select       ),
@@ -224,6 +227,7 @@ module axi_id_serialize #(
     ) i_axi_serializer (
       .clk_i,
       .rst_ni,
+      .clr_i,
       .slv_req_i  ( to_serializer_reqs[i]   ),
       .slv_resp_o ( to_serializer_resps[i]  ),
       .mst_req_o  ( tmp_serializer_reqs[i]  ),
@@ -270,6 +274,7 @@ module axi_id_serialize #(
   ) i_axi_mux (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i      ( 1'b0                   ),
     .slv_reqs_i  ( from_serializer_reqs   ),
     .slv_resps_o ( from_serializer_resps  ),
@@ -379,6 +384,7 @@ module axi_id_serialize_intf #(
 ) (
   input  logic   clk_i,
   input  logic   rst_ni,
+  input  logic   clr_i,
   AXI_BUS.Slave  slv,
   AXI_BUS.Master mst
 );
@@ -431,6 +437,7 @@ module axi_id_serialize_intf #(
   ) i_axi_id_serialize (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req  ),
     .slv_resp_o ( slv_resp ),
     .mst_req_o  ( mst_req  ),

@@ -62,6 +62,7 @@ module axi_lite_to_apb #(
 ) (
   input  logic                        clk_i,     // Clock
   input  logic                        rst_ni,    // Asynchronous reset active low
+  input  logic                        clr_i,     // Synchronous clear active high
   // AXI LITE slave port
   input  axi_lite_req_t               axi_lite_req_i,
   output axi_lite_resp_t              axi_lite_resp_o,
@@ -155,7 +156,7 @@ module axi_lite_to_apb #(
   ) i_req_arb (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0          ),
+    .clr_i,
     .flush_i ( '0            ),
     .rr_i    ( '0            ),
     .req_i   ( axi_req_valid ),
@@ -174,7 +175,7 @@ module axi_lite_to_apb #(
     ) i_req_spill (
       .clk_i,
       .rst_ni,
-      .clr_i   ( 1'b0          ),
+      .clr_i,
       .valid_i ( arb_req_valid ),
       .ready_o ( arb_req_ready ),
       .data_i  ( arb_req       ),
@@ -188,7 +189,7 @@ module axi_lite_to_apb #(
     ) i_req_ft_reg (
       .clk_i,
       .rst_ni,
-      .clr_i      ( 1'b0          ),
+      .clr_i,
       .testmode_i ( 1'b0          ),
       .valid_i    ( arb_req_valid ),
       .ready_o    ( arb_req_ready ),
@@ -206,7 +207,7 @@ module axi_lite_to_apb #(
     ) i_write_resp_spill (
       .clk_i,
       .rst_ni,
-      .clr_i   ( 1'b0                  ),
+      .clr_i,
       .valid_i ( apb_wresp_valid        ),
       .ready_o ( apb_wresp_ready        ),
       .data_i  ( apb_wresp              ),
@@ -220,7 +221,7 @@ module axi_lite_to_apb #(
     ) i_read_resp_spill (
       .clk_i,
       .rst_ni,
-      .clr_i   ( 1'b0                  ),
+      .clr_i,
       .valid_i ( apb_rresp_valid        ),
       .ready_o ( apb_rresp_ready        ),
       .data_i  ( apb_rresp              ),
@@ -234,7 +235,7 @@ module axi_lite_to_apb #(
     ) i_write_resp_ft_reg (
       .clk_i,
       .rst_ni,
-      .clr_i      ( 1'b0                    ),
+      .clr_i,
       .testmode_i ( 1'b0                    ),
       .valid_i    ( apb_wresp_valid         ),
       .ready_o    ( apb_wresp_ready         ),
@@ -248,7 +249,7 @@ module axi_lite_to_apb #(
     ) i_read_resp_ft_reg (
       .clk_i,
       .rst_ni,
-      .clr_i      ( 1'b0                    ),
+      .clr_i,
       .testmode_i ( 1'b0                    ),
       .valid_i    ( apb_rresp_valid         ),
       .ready_o    ( apb_rresp_ready         ),
@@ -364,7 +365,7 @@ module axi_lite_to_apb #(
     endcase
   end
 
-  `FFLARN(apb_state_q, apb_state_d, apb_update, Setup, clk_i, rst_ni)
+  `FFLARNC(apb_state_q, apb_state_d, apb_update, clr_i, Setup, clk_i, rst_ni)
 
   // parameter check
   // pragma translate_off
@@ -404,6 +405,7 @@ module axi_lite_to_apb_intf #(
 ) (
   input  logic                    clk_i,     // Clock
   input  logic                    rst_ni,    // Asynchronous reset active low
+  input  logic                    clr_i,     // Synchronous clear active high
   // AXI LITE slave port
   AXI_LITE.Slave                  slv,
   // APB master port
@@ -490,6 +492,7 @@ module axi_lite_to_apb_intf #(
   ) i_axi_lite_to_apb (
     .clk_i,     // Clock
     .rst_ni,    // Asynchronous reset active low
+    .clr_i,     // Synchronous clear active high
     // AXI LITE slave port
     .axi_lite_req_i  ( axi_req  ),
     .axi_lite_resp_o ( axi_resp ),

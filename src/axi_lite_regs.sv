@@ -100,6 +100,8 @@ module axi_lite_regs #(
   input  logic clk_i,
   /// Asynchronous reset, active low
   input  logic rst_ni,
+  /// Synchronous clear, active high
+  input  logic clr_i,
   /// AXI4-Lite slave request
   input  req_lite_t axi_req_i,
   /// AXI4-Lite slave response
@@ -313,7 +315,7 @@ module axi_lite_regs #(
 
   // Register array mapping, even read only register can be loaded over `reg_load_i`.
   for (genvar i = 0; i < RegNumBytes; i++) begin : gen_rw_regs
-    `FFLARN(reg_q[i], reg_d[i], reg_update[i], RegRstVal[i], clk_i, rst_ni)
+    `FFLARNC(reg_q[i], reg_d[i], reg_update[i], clr_i, RegRstVal[i], clk_i, rst_ni)
     assign reg_q_o[i] = reg_q[i];
   end
 
@@ -354,7 +356,7 @@ module axi_lite_regs #(
   ) i_b_spill_register (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0              ),
+    .clr_i   ( clr_i              ),
     .valid_i ( b_valid            ),
     .ready_o ( b_ready            ),
     .data_i  ( b_chan             ),
@@ -370,7 +372,7 @@ module axi_lite_regs #(
   ) i_r_spill_register (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0              ),
+    .clr_i   ( clr_i              ),
     .valid_i ( r_valid            ),
     .ready_o ( r_ready            ),
     .data_i  ( r_chan             ),
@@ -426,6 +428,7 @@ module axi_lite_regs_intf #(
 ) (
   input  logic                      clk_i,
   input  logic                      rst_ni,
+  input  logic                      clr_i,
   AXI_LITE.Slave                    slv,
   output logic  [REG_NUM_BYTES-1:0] wr_active_o,
   output logic  [REG_NUM_BYTES-1:0] rd_active_o,
@@ -464,6 +467,7 @@ module axi_lite_regs_intf #(
   ) i_axi_lite_regs (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .axi_req_i   ( axi_lite_req  ),
     .axi_resp_o  ( axi_lite_resp ),
     .wr_active_o,

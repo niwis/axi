@@ -71,7 +71,7 @@ module axi_fifo #(
     ) i_aw_fifo (
         .clk_i,
         .rst_ni,
-        .clr_i     (1'b0),
+        .clr_i,
         .flush_i   (1'b0),
         .testmode_i(test_i),
         .full_o    (aw_fifo_full),
@@ -89,7 +89,7 @@ module axi_fifo #(
     ) i_ar_fifo (
         .clk_i,
         .rst_ni,
-        .clr_i     (1'b0),
+        .clr_i,
         .flush_i   (1'b0),
         .testmode_i(test_i),
         .full_o    (ar_fifo_full),
@@ -107,7 +107,7 @@ module axi_fifo #(
     ) i_w_fifo (
         .clk_i,
         .rst_ni,
-        .clr_i     (1'b0),
+        .clr_i,
         .flush_i   (1'b0),
         .testmode_i(test_i),
         .full_o    (w_fifo_full),
@@ -125,7 +125,7 @@ module axi_fifo #(
     ) i_r_fifo (
         .clk_i,
         .rst_ni,
-        .clr_i     (1'b0),
+        .clr_i,
         .flush_i   (1'b0),
         .testmode_i(test_i),
         .full_o    (r_fifo_full),
@@ -143,7 +143,7 @@ module axi_fifo #(
     ) i_b_fifo (
         .clk_i,
         .rst_ni,
-        .clr_i     (1'b0),
+        .clr_i,
         .flush_i   (1'b0),
         .testmode_i(test_i),
         .full_o    (b_fifo_full),
@@ -180,6 +180,7 @@ module axi_fifo_intf #(
 ) (
     input logic    clk_i,
     input logic    rst_ni,
+    input logic    clr_i,
     input logic    test_i,
     AXI_BUS.Slave  slv,
     AXI_BUS.Master mst
@@ -221,6 +222,7 @@ module axi_fifo_intf #(
   ) i_axi_fifo (
       .clk_i,
       .rst_ni,
+      .clr_i,
       .test_i,
       .slv_req_i (slv_req),
       .slv_resp_o(slv_resp),

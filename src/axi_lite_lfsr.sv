@@ -27,6 +27,8 @@ module axi_lite_lfsr #(
     input  logic          clk_i,
     /// Active-low reset
     input  logic          rst_ni,
+    /// Synchronous clear, active high.
+    input  logic          clr_i,
     /// Testmode
     input  logic          testmode_i,
     /// AXI4 Lite request struct
@@ -68,6 +70,7 @@ module axi_lite_lfsr #(
     ) i_axi_opt_lfsr_w (
         .clk_i,
         .rst_ni,
+        .clr_i,
         .en_i        ( w_lfsr_en    ),
         .ser_data_i  ( w_ser_data_i ),
         .ser_data_o  ( w_ser_data_o ),
@@ -100,7 +103,7 @@ module axi_lite_lfsr #(
     ) i_stream_fifo_w_b (
         .clk_i,
         .rst_ni,
-        .clr_i      ( 1'b0               ),
+        .clr_i,
         .testmode_i,
         .flush_i    ( 1'b0                ),
         .usage_o    ( /* NOT CONNECTED */ ),
@@ -123,6 +126,7 @@ module axi_lite_lfsr #(
     ) i_axi_opt_lfsr_r (
         .clk_i,
         .rst_ni,
+        .clr_i,
         .en_i        ( r_lfsr_en           ),
         .ser_data_i  ( r_ser_data_i        ),
         .ser_data_o  ( r_ser_data_o        ),
@@ -147,6 +151,8 @@ module axi_opt_lfsr #(
     input  logic clk_i,
     /// Active-low reset
     input  logic rst_ni,
+    /// Synchronous clear, active high.
+    input  logic clr_i,
     input  logic en_i,
     input  logic ser_data_i,
     output logic ser_data_o,
@@ -221,6 +227,6 @@ module axi_opt_lfsr #(
     assign data_o     = reg_q;
 
     // state
-    `FFL(reg_q, reg_d, en_i | ser_en_i, '1, clk_i, rst_ni)
+    `FFLARNC(reg_q, reg_d, en_i | ser_en_i, clr_i, '1, clk_i, rst_ni)
 
 endmodule : axi_opt_lfsr

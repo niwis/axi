@@ -25,6 +25,7 @@ module axi_rw_split #(
 ) (
   input  logic      clk_i,
   input  logic      rst_ni,
+  input  logic      clr_i,
   // Read / Write Slave
   input  axi_req_t  slv_req_i,
   output axi_resp_t slv_resp_o,

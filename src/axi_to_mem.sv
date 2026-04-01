@@ -48,6 +48,8 @@ module axi_to_mem #(
   input  logic                           clk_i,
   /// Asynchronous reset, active low.
   input  logic                           rst_ni,
+  /// Synchronous clear, active high.
+  input  logic                           clr_i,
   /// The unit is busy handling an AXI4+ATOP request.
   output logic                           busy_o,
   /// AXI4+ATOP slave port, request input.
@@ -89,6 +91,7 @@ module axi_to_mem #(
   ) i_axi_to_detailed_mem (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .busy_o,
     .axi_req_i    ( axi_req_i     ),
     .axi_resp_o   ( axi_resp_o    ),
@@ -146,6 +149,8 @@ module axi_to_mem_intf #(
   input  logic                            clk_i,
   /// Asynchronous reset, active low.
   input  logic                            rst_ni,
+  /// Synchronous clear, active high.
+  input  logic                            clr_i,
   /// See `axi_to_mem`, port `busy_o`.
   output logic                            busy_o,
   /// AXI4+ATOP slave interface port.
@@ -197,6 +202,7 @@ module axi_to_mem_intf #(
   ) i_axi_to_mem (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .busy_o,
     .axi_req_i  ( req  ),
     .axi_resp_o ( resp ),

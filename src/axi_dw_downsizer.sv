@@ -198,6 +198,7 @@ module axi_dw_downsizer #(
   ) i_axi_err_slv (
     .clk_i     (clk_i       ),
     .rst_ni    (rst_ni      ),
+    .clr_i     (clr_i       ),
     .test_i    (1'b0        ),
     .slv_req_i (axi_err_req ),
     .slv_resp_o(axi_err_resp)
@@ -686,6 +687,7 @@ module axi_dw_downsizer #(
   ) i_forward_b_beats_queue (
     .clk_i     (clk_i               ),
     .rst_ni    (rst_ni              ),
+    .clr_i     (clr_i               ),
     .flush_i   (1'b0                ),
     .testmode_i(1'b0                ),
     .data_i    (forward_b_beat_i    ),

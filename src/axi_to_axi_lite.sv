@@ -31,6 +31,7 @@ module axi_to_axi_lite #(
 ) (
   input  logic       clk_i,    // Clock
   input  logic       rst_ni,   // Asynchronous reset active low
+  input  logic       clr_i,    // Synchronous clear active high
   input  logic       test_i,   // Testmode enable
   // slave port full AXI4+ATOP
   input  full_req_t  slv_req_i,
@@ -52,6 +53,7 @@ module axi_to_axi_lite #(
   ) i_axi_atop_filter(
     .clk_i      ( clk_i         ),
     .rst_ni     ( rst_ni        ),
+    .clr_i      ( clr_i         ),
     .slv_req_i  ( slv_req_i     ),
     .slv_resp_o ( slv_resp_o    ),
     .mst_req_o  ( filtered_req  ),
@@ -72,6 +74,7 @@ module axi_to_axi_lite #(
   ) i_axi_burst_splitter (
     .clk_i      ( clk_i         ),
     .rst_ni     ( rst_ni        ),
+    .clr_i      ( clr_i         ),
     .slv_req_i  ( filtered_req  ),
     .slv_resp_o ( filtered_resp ),
     .mst_req_o  ( splitted_req  ),
@@ -91,6 +94,7 @@ module axi_to_axi_lite #(
   ) i_axi_to_axi_lite_id_reflect (
     .clk_i      ( clk_i         ),
     .rst_ni     ( rst_ni        ),
+    .clr_i      ( clr_i         ),
     .test_i     ( test_i        ),
     .slv_req_i  ( splitted_req  ),
     .slv_resp_o ( splitted_resp ),
@@ -127,6 +131,7 @@ module axi_to_axi_lite_id_reflect #(
 ) (
   input  logic       clk_i,    // Clock
   input  logic       rst_ni,   // Asynchronous reset active low
+  input  logic       clr_i,    // Synchronous clear active high
   input  logic       test_i,   // Testmode enable
   // slave port full AXI
   input  full_req_t  slv_req_i,
@@ -172,7 +177,7 @@ module axi_to_axi_lite_id_reflect #(
   ) i_aw_id_fifo (
     .clk_i     ( clk_i           ),
     .rst_ni    ( rst_ni          ),
-    .clr_i     ( 1'b0            ),
+    .clr_i     ( clr_i           ),
     .flush_i   ( 1'b0            ),
     .testmode_i( test_i          ),
     .full_o    ( aw_full         ),
@@ -194,7 +199,7 @@ module axi_to_axi_lite_id_reflect #(
   ) i_ar_id_fifo (
     .clk_i     ( clk_i           ),
     .rst_ni    ( rst_ni          ),
-    .clr_i     ( 1'b0            ),
+    .clr_i     ( clr_i           ),
     .flush_i   ( 1'b0            ),
     .testmode_i( test_i          ),
     .full_o    ( ar_full         ),
@@ -264,6 +269,7 @@ module axi_to_axi_lite_intf #(
 ) (
   input logic     clk_i,
   input logic     rst_ni,
+  input logic     clr_i,
   input logic     testmode_i,
   AXI_BUS.Slave   slv,
   AXI_LITE.Master mst
@@ -317,6 +323,7 @@ module axi_to_axi_lite_intf #(
   ) i_axi_to_axi_lite (
     .clk_i      ( clk_i      ),
     .rst_ni     ( rst_ni     ),
+    .clr_i      ( clr_i      ),
     .test_i     ( testmode_i ),
     // slave port full AXI4+ATOP
     .slv_req_i  ( full_req   ),

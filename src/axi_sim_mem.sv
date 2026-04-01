@@ -54,6 +54,8 @@ module axi_sim_mem #(
   input  logic clk_i,
   /// Active-low reset
   input  logic rst_ni,
+  /// Synchronous clear, active high
+  input  logic clr_i,
   /// AXI4 request struct
   input  axi_req_t [NumPorts-1:0] axi_req_i,
   /// AXI4 response struct
@@ -368,6 +370,7 @@ module axi_sim_mem_intf #(
 ) (
   input  logic                      clk_i,
   input  logic                      rst_ni,
+  input  logic                      clr_i,
   AXI_BUS.Slave                     axi_slv,
   output logic                      mon_w_valid_o,
   output logic [AXI_ADDR_WIDTH-1:0] mon_w_addr_o,
@@ -413,6 +416,7 @@ module axi_sim_mem_intf #(
   ) i_sim_mem (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .axi_req_i (axi_req),
     .axi_rsp_o (axi_rsp),
     .mon_w_valid_o,
@@ -450,6 +454,7 @@ module axi_sim_mem_multiport_intf #(
 ) (
   input  logic                      clk_i,
   input  logic                      rst_ni,
+  input  logic                      clr_i,
   AXI_BUS.Slave                     axi_slv[NUM_PORTS],
   output logic [NUM_PORTS-1:0]                     mon_w_valid_o,
   output logic [NUM_PORTS-1:0][AXI_ADDR_WIDTH-1:0] mon_w_addr_o,
@@ -498,6 +503,7 @@ module axi_sim_mem_multiport_intf #(
   ) i_sim_mem (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .axi_req_i (axi_req),
     .axi_rsp_o (axi_rsp),
     .mon_w_valid_o,

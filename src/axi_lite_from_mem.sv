@@ -57,6 +57,8 @@ module axi_lite_from_mem #(
   input logic clk_i,
   /// Asynchronous reset, active low.
   input logic rst_ni,
+  /// Synchronous clear, active high.
+  input logic clr_i,
   /// Memory slave port, request is active.
   input logic mem_req_i,
   /// Memory slave port, request address.
@@ -170,8 +172,8 @@ module axi_lite_from_mem #(
     end
   end
 
-  `FFARN(aw_sent_q, aw_sent_d, 1'b0, clk_i, rst_ni)
-  `FFARN(w_sent_q, w_sent_d, 1'b0, clk_i, rst_ni)
+  `FFARNC(aw_sent_q, aw_sent_d, clr_i, 1'b0, clk_i, rst_ni)
+  `FFARNC(w_sent_q, w_sent_d, clr_i, 1'b0, clk_i, rst_ni)
 
   // Select which response should be forwarded. `1` write response, `0` read response.
   logic rsp_sel;
@@ -183,7 +185,7 @@ module axi_lite_from_mem #(
   ) i_fifo_rsp_mux (
     .clk_i,
     .rst_ni,
-    .clr_i      ( 1'b0            ),
+    .clr_i,
     .flush_i    ( 1'b0            ),
     .testmode_i ( 1'b0            ),
     .full_o     ( fifo_full       ),

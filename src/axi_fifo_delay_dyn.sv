@@ -38,6 +38,7 @@ module axi_fifo_delay_dyn #(
 ) (
   input  logic                  clk_i,      // Clock
   input  logic                  rst_ni,     // Asynchronous reset active low
+  input  logic                  clr_i,      // Synchronous clear active high
   input  logic [DelayWidth-1:0] aw_delay_i, // Delay of AW channel
   input  logic [DelayWidth-1:0] w_delay_i,  // Delay of W channel
   input  logic [DelayWidth-1:0] b_delay_i,  // Delay of B channel
@@ -59,6 +60,7 @@ module axi_fifo_delay_dyn #(
     ) i_ar_fifo_delay (
       .clk_i     ( clk_i               ),
       .rst_ni    ( rst_ni              ),
+      .clr_i     ( clr_i               ),
       .delay_i   ( ar_delay_i          ),
       .payload_i ( slv_req_i.ar        ),
       .ready_o   ( slv_resp_o.ar_ready ),
@@ -82,6 +84,7 @@ module axi_fifo_delay_dyn #(
     ) i_aw_fifo_delay (
       .clk_i     ( clk_i               ),
       .rst_ni    ( rst_ni              ),
+      .clr_i     ( clr_i               ),
       .delay_i   ( aw_delay_i          ),
       .payload_i ( slv_req_i.aw        ),
       .ready_o   ( slv_resp_o.aw_ready ),
@@ -105,6 +108,7 @@ module axi_fifo_delay_dyn #(
     ) i_r_fifo_delay (
       .clk_i     ( clk_i              ),
       .rst_ni    ( rst_ni             ),
+      .clr_i     ( clr_i               ),
       .delay_i   ( r_delay_i          ),
       .payload_i ( mst_resp_i.r       ),
       .ready_o   ( mst_req_o.r_ready  ),
@@ -128,6 +132,7 @@ module axi_fifo_delay_dyn #(
     ) i_w_fifo_delay (
       .clk_i     ( clk_i              ),
       .rst_ni    ( rst_ni             ),
+      .clr_i     ( clr_i               ),
       .delay_i   ( w_delay_i          ),
       .payload_i ( slv_req_i.w        ),
       .ready_o   ( slv_resp_o.w_ready ),
@@ -151,6 +156,7 @@ module axi_fifo_delay_dyn #(
     ) i_b_fifo_delay (
       .clk_i     ( clk_i              ),
       .rst_ni    ( rst_ni             ),
+      .clr_i     ( clr_i               ),
       .delay_i   ( b_delay_i          ),
       .payload_i ( mst_resp_i.b       ),
       .ready_o   ( mst_req_o.b_ready  ),
@@ -186,6 +192,7 @@ module axi_fifo_delay_dyn_intf #(
 ) (
   input  logic                   clk_i,      // Clock
   input  logic                   rst_ni,     // Asynchronous reset active low
+  input  logic                   clr_i,      // Synchronous clear active high
   input  logic [DELAY_WIDTH-1:0] aw_delay_i, // Delay of AW channel
   input  logic [DELAY_WIDTH-1:0] w_delay_i,  // Delay of W channel
   input  logic [DELAY_WIDTH-1:0] b_delay_i,  // Delay of B channel
@@ -235,6 +242,7 @@ module axi_fifo_delay_dyn_intf #(
   ) i_axi_fifo_delay_dyn (
     .clk_i,   // Clock
     .rst_ni,  // Asynchronous reset active low
+    .clr_i,   // Synchronous clear active high
     .aw_delay_i ( aw_delay_i ),
     .w_delay_i  ( w_delay_i  ),
     .b_delay_i  ( b_delay_i  ),
@@ -268,6 +276,7 @@ module stream_fifo_delay_dyn #(
 )(
   input  logic                        clk_i,
   input  logic                        rst_ni,
+  input  logic                        clr_i,
   input  logic     [CounterWidth-1:0] delay_i,
   input  payload_t                    payload_i,
   output logic                        ready_o,
@@ -300,7 +309,7 @@ module stream_fifo_delay_dyn #(
   logic fifo_dead_full, fifo_dead_empty, fifo_dead_push, fifo_dead_pop;
   logic fifo_data_full, fifo_data_empty, fifo_data_push, fifo_data_pop;
 
-  `FF(ready_count_q, ready_count_d, '0, clk_i, rst_ni)
+  `FFARNC(ready_count_q, ready_count_d, clr_i, '0, clk_i, rst_ni)
 
   always_comb begin
     ready_count_d = ready_count_q;
@@ -332,7 +341,7 @@ module stream_fifo_delay_dyn #(
   ) i_counter (
     .clk_i      ( clk_i     ),
     .rst_ni     ( rst_ni    ),
-    .clr_i      ( 1'b0      ),
+    .clr_i      ( clr_i     ),
     .en_i       ( 1'b1      ),
     .load_i     ( 1'b0      ),
     .down_i     ( 1'b0      ),
@@ -365,7 +374,7 @@ module stream_fifo_delay_dyn #(
     .injectsbiterr ( '0              ),
     .injectdbiterr ( '0              ),
     .wr_clk        ( clk_i           ),
-    .rst           ( ~rst_ni         ),
+    .rst           ( ~rst_ni | clr_i ),
     .wr_en         ( fifo_data_push  ),
     .rd_en         ( fifo_data_pop   ),
     .full          ( fifo_data_full  ),
@@ -381,7 +390,7 @@ module stream_fifo_delay_dyn #(
   ) data_fifo (
     .clk_i      ( clk_i           ),
     .rst_ni     ( rst_ni          ),
-    .clr_i      ( 1'b0            ),
+    .clr_i      ( clr_i           ),
     .flush_i    ( 1'b0            ),
     .testmode_i ( 1'b0            ),
     .data_i     ( payload_i       ),
@@ -418,7 +427,7 @@ module stream_fifo_delay_dyn #(
     .injectsbiterr ( '0              ),
     .injectdbiterr ( '0              ),
     .wr_clk        ( clk_i           ),
-    .rst           ( ~rst_ni         ),
+    .rst           ( ~rst_ni | clr_i ),
     .wr_en         ( fifo_dead_push  ),
     .rd_en         ( fifo_dead_pop   ),
     .full          ( fifo_dead_full  ),
@@ -434,7 +443,7 @@ module stream_fifo_delay_dyn #(
   ) deadline_fifo (
     .clk_i      ( clk_i           ),
     .rst_ni     ( rst_ni          ),
-    .clr_i      ( 1'b0            ),
+    .clr_i      ( clr_i           ),
     .flush_i    ( 1'b0            ),
     .testmode_i ( 1'b0            ),
     .data_i     ( tail_deadline   ),

@@ -93,6 +93,8 @@ module axi_lite_dw_converter #(
   input  logic               clk_i,
   /// Asynchrounous reset, active low.
   input  logic               rst_ni,
+  /// Synchronous clear, active high.
+  input  logic               clr_i,
   /// Salve port, AXI4-Lite request.
   input  axi_lite_slv_req_t  slv_req_i,
   /// Salve port, AXI4-Lite response.
@@ -139,7 +141,7 @@ module axi_lite_dw_converter #(
     ) i_spill_register_aw (
       .clk_i,
       .rst_ni,
-      .clr_i   ( 1'b0               ),
+      .clr_i,
       .valid_i ( slv_req_i.aw_valid  ),
       .ready_o ( slv_res_o.aw_ready  ),
       .data_i  ( slv_req_i.aw        ),
@@ -161,7 +163,7 @@ module axi_lite_dw_converter #(
 
     assign aw_sel_load = mst_req_o.aw_valid & mst_res_i.aw_ready;
     assign aw_sel_d    = sel_t'(aw_sel_q + 1'b1);
-    `FFLARN(aw_sel_q, aw_sel_d, aw_sel_load, '0, clk_i, rst_ni)
+    `FFLARNC(aw_sel_q, aw_sel_d, aw_sel_load, clr_i, '0, clk_i, rst_ni)
 
     // Input spill register of the W channel.
     axi_lite_slv_w_t w_chan_spill;
@@ -172,7 +174,7 @@ module axi_lite_dw_converter #(
     ) i_spill_register_w (
       .clk_i,
       .rst_ni,
-      .clr_i   ( 1'b0              ),
+      .clr_i,
       .valid_i ( slv_req_i.w_valid  ),
       .ready_o ( slv_res_o.w_ready  ),
       .data_i  ( slv_req_i.w        ),
@@ -195,7 +197,7 @@ module axi_lite_dw_converter #(
 
     assign w_sel_load = mst_req_o.w_valid & mst_res_i.w_ready;
     assign w_sel_d    = sel_t'(w_sel_q + 1'b1);
-    `FFLARN(w_sel_q, w_sel_d, w_sel_load, '0, clk_i, rst_ni)
+    `FFLARNC(w_sel_q, w_sel_d, w_sel_load, clr_i, '0, clk_i, rst_ni)
 
     // B response aggregation
     // Slave port B output is the aggregated error of the last few B responses.
@@ -218,8 +220,8 @@ module axi_lite_dw_converter #(
     assign b_sel_d     = sel_t'(b_sel_q + 1'b1);
     assign b_resp_d    = (&b_sel_q) ? axi_pkg::RESP_OKAY : (b_resp_q | mst_res_i.b.resp);
     assign b_resp_load = mst_res_i.b_valid & mst_req_o.b_ready;
-    `FFLARN(b_sel_q, b_sel_d, b_resp_load, '0, clk_i, rst_ni)
-    `FFLARN(b_resp_q, b_resp_d, b_resp_load, axi_pkg::RESP_OKAY, clk_i, rst_ni)
+    `FFLARNC(b_sel_q, b_sel_d, b_resp_load, clr_i, '0, clk_i, rst_ni)
+    `FFLARNC(b_resp_q, b_resp_d, b_resp_load, clr_i, axi_pkg::RESP_OKAY, clk_i, rst_ni)
 
     // Read channels.
     // Input spill register of the AW channel.
@@ -232,7 +234,7 @@ module axi_lite_dw_converter #(
     ) i_spill_register_ar (
       .clk_i,
       .rst_ni,
-      .clr_i   ( 1'b0               ),
+      .clr_i,
       .valid_i ( slv_req_i.ar_valid  ),
       .ready_o ( slv_res_o.ar_ready  ),
       .data_i  ( slv_req_i.ar        ),
@@ -254,7 +256,7 @@ module axi_lite_dw_converter #(
 
     assign ar_sel_load = mst_req_o.ar_valid & mst_res_i.ar_ready;
     assign ar_sel_d    = sel_t'(ar_sel_q + 1'b1);
-    `FFLARN(ar_sel_q, ar_sel_d, ar_sel_load, '0, clk_i, rst_ni)
+    `FFLARNC(ar_sel_q, ar_sel_d, ar_sel_load, clr_i, '0, clk_i, rst_ni)
 
     // Responses have to be aggregated, one FF less, as the last data is feed directly through.
     sel_t                                 r_sel_q,        r_sel_d;
@@ -263,11 +265,11 @@ module axi_lite_dw_converter #(
     logic            [DownsizeFactor-2:0] r_chan_mst_load;
     for (genvar i = 0; unsigned'(i) < (DownsizeFactor-1); i++) begin : gen_r_chan_ff
       assign r_chan_mst_load[i] = (sel_t'(i) == r_sel_q) & mst_res_i.r_valid & mst_req_o.r_ready;
-      `FFLARN(r_chan_mst_q[i], mst_res_i.r, r_chan_mst_load[i], axi_lite_mst_r_t'{default: '0}, clk_i, rst_ni)
+      `FFLARNC(r_chan_mst_q[i], mst_res_i.r, r_chan_mst_load[i], clr_i, axi_lite_mst_r_t'{default: '0}, clk_i, rst_ni)
     end
     assign r_sel_load = mst_res_i.r_valid & mst_req_o.r_ready;
     assign r_sel_d    = sel_t'(r_sel_q + 1'b1);
-    `FFLARN(r_sel_q, r_sel_d, r_sel_load, '0, clk_i, rst_ni)
+    `FFLARNC(r_sel_q, r_sel_d, r_sel_load, clr_i, '0, clk_i, rst_ni)
 
     always_comb begin : proc_r_chan_oup
       slv_res_o.r = axi_lite_slv_r_t'{
@@ -335,7 +337,7 @@ module axi_lite_dw_converter #(
       end
     end
     assign lock_aw_d = ~lock_aw_q;
-    `FFLARN(lock_aw_q, lock_aw_d, load_aw_lock, 1'b0, clk_i, rst_ni)
+    `FFLARNC(lock_aw_q, lock_aw_d, load_aw_lock, clr_i, 1'b0, clk_i, rst_ni)
 
     // The selection comes from part of the AW address.
     assign aw_sel = sel_t'(slv_req_i.aw.addr >> SelOffset);
@@ -347,7 +349,7 @@ module axi_lite_dw_converter #(
     ) i_fifo_w_sel (
       .clk_i,
       .rst_ni,
-      .clr_i      ( 1'b0         ),
+      .clr_i,
       .flush_i    ( 1'b0         ),
       .testmode_i ( 1'b0         ),
       .full_o     ( w_full       ),
@@ -418,7 +420,7 @@ module axi_lite_dw_converter #(
       end
     end
     assign lock_ar_d = ~lock_ar_q;
-    `FFLARN(lock_ar_q, lock_ar_d, load_ar_lock, 1'b0, clk_i, rst_ni)
+    `FFLARNC(lock_ar_q, lock_ar_d, load_ar_lock, clr_i, 1'b0, clk_i, rst_ni)
 
     // The selection comes from part of the AW address.
     assign ar_sel = sel_t'(slv_req_i.ar.addr >> SelOffset);
@@ -430,7 +432,7 @@ module axi_lite_dw_converter #(
     ) i_fifo_r_sel (
       .clk_i,
       .rst_ni,
-      .clr_i      ( 1'b0         ),
+      .clr_i,
       .flush_i    ( 1'b0         ),
       .testmode_i ( 1'b0         ),
       .full_o     ( r_full       ),
@@ -506,6 +508,8 @@ module axi_lite_dw_converter_intf #(
   input  logic    clk_i,
   /// Asynchrounous reset, active low.
   input  logic    rst_ni,
+  /// Synchronous clear, active high.
+  input  logic    clr_i,
   /// Slave port interface.
   AXI_LITE.Slave  slv,
   /// Master port interface.
@@ -566,6 +570,7 @@ module axi_lite_dw_converter_intf #(
   ) i_axi_lite_dw_converter (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i ( slv_req ),
     .slv_res_o ( slv_res ),
     .mst_req_o ( mst_req ),

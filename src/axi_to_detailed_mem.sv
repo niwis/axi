@@ -54,6 +54,8 @@ module axi_to_detailed_mem #(
   input  logic                             clk_i,
   /// Asynchronous reset, active low.
   input  logic                             rst_ni,
+  /// Synchronous clear, active high.
+  input  logic                             clr_i,
   /// The unit is busy handling an AXI4+ATOP request.
   output logic                             busy_o,
   /// AXI4+ATOP slave port, request input.
@@ -326,7 +328,7 @@ module axi_to_detailed_mem #(
   ) i_fork (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0                               ),
+    .clr_i,
     .valid_i ( arb_valid                            ),
     .ready_o ( arb_ready                            ),
     .valid_o ({sel_valid, meta_valid, m2s_req_valid}),
@@ -343,7 +345,7 @@ module axi_to_detailed_mem #(
   ) i_sel_buf (
     .clk_i,
     .rst_ni,
-    .clr_i      ( 1'b0 ),
+    .clr_i,
     .flush_i    ( 1'b0                    ),
     .testmode_i ( 1'b0                    ),
     .data_i     ({sel_b,        sel_r    }),
@@ -362,7 +364,7 @@ module axi_to_detailed_mem #(
   ) i_meta_buf (
     .clk_i,
     .rst_ni,
-    .clr_i      ( 1'b0 ),
+    .clr_i,
     .flush_i    ( 1'b0           ),
     .testmode_i ( 1'b0           ),
     .data_i     ( meta           ),
@@ -448,6 +450,7 @@ module axi_to_detailed_mem #(
   ) i_mem_to_banks (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .req_i         ( m2s_req_valid ),
     .gnt_o         ( m2s_req_ready ),
     .addr_i        ( m2s_req.addr  ),
@@ -488,7 +491,7 @@ module axi_to_detailed_mem #(
   ) i_fork_dynamic (
     .clk_i,
     .rst_ni,
-    .clr_i        ( 1'b0                                   ),
+    .clr_i,
     .valid_i      ( mem_join_valid                         ),
     .ready_o      ( mem_join_ready                         ),
     .sel_i        ({sel_buf_b,          sel_buf_r         }),
@@ -559,14 +562,14 @@ module axi_to_detailed_mem #(
   };
 
   // Registers
-  `FFARN(meta_sel_q, meta_sel_d, 1'b0, clk_i, rst_ni)
-  `FFARN(sel_lock_q, sel_lock_d, 1'b0, clk_i, rst_ni)
-  `FFARN(rd_meta_q, rd_meta_d, meta_t'{default: '0}, clk_i, rst_ni)
-  `FFARN(wr_meta_q, wr_meta_d, meta_t'{default: '0}, clk_i, rst_ni)
-  `FFARN(r_cnt_q, r_cnt_d, '0, clk_i, rst_ni)
-  `FFARN(w_cnt_q, w_cnt_d, '0, clk_i, rst_ni)
-  `FFARN(collect_b_err_q, collect_b_err_d, '0, clk_i, rst_ni)
-  `FFARN(collect_b_exokay_q, collect_b_exokay_d, 1'b1, clk_i, rst_ni)
+  `FFARNC(meta_sel_q, meta_sel_d, clr_i, 1'b0, clk_i, rst_ni)
+  `FFARNC(sel_lock_q, sel_lock_d, clr_i, 1'b0, clk_i, rst_ni)
+  `FFARNC(rd_meta_q, rd_meta_d, clr_i, meta_t'{default: '0}, clk_i, rst_ni)
+  `FFARNC(wr_meta_q, wr_meta_d, clr_i, meta_t'{default: '0}, clk_i, rst_ni)
+  `FFARNC(r_cnt_q, r_cnt_d, clr_i, '0, clk_i, rst_ni)
+  `FFARNC(w_cnt_q, w_cnt_d, clr_i, '0, clk_i, rst_ni)
+  `FFARNC(collect_b_err_q, collect_b_err_d, clr_i, '0, clk_i, rst_ni)
+  `FFARNC(collect_b_exokay_q, collect_b_exokay_d, clr_i, 1'b1, clk_i, rst_ni)
 
   // Assertions
   // pragma translate_off
@@ -633,6 +636,8 @@ module axi_to_detailed_mem_intf #(
   input  logic                              clk_i,
   /// Asynchronous reset, active low.
   input  logic                              rst_ni,
+  /// Synchronous clear, active high.
+  input  logic                              clr_i,
   /// See `axi_to_mem`, port `busy_o`.
   output logic                              busy_o,
   /// AXI4+ATOP slave interface port.
@@ -703,6 +708,7 @@ module axi_to_detailed_mem_intf #(
   ) i_axi_to_detailed_mem (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .busy_o,
     .axi_req_i  ( req  ),
     .axi_resp_o ( resp ),
@@ -767,6 +773,8 @@ module mem_stream_to_banks_detailed #(
   input  logic                       clk_i,
   /// Asynchronous reset, active low.
   input  logic                       rst_ni,
+  /// Synchronous clear, active high.
+  input  logic                       clr_i,
   /// Memory request to split, request is valid.
   input  logic                       req_i,
   /// Memory request to split, request can be granted.
@@ -864,7 +872,7 @@ module mem_stream_to_banks_detailed #(
     assign mem_req_valid = req_i & cnt_req_ready;
 
     // Register
-    `FFARN(cnt_q, cnt_d, '0, clk_i, rst_ni)
+    `FFARNC(cnt_q, cnt_d, clr_i, '0, clk_i, rst_ni)
   end
 
   // Handle requests.
@@ -883,7 +891,7 @@ module mem_stream_to_banks_detailed #(
     ) i_ft_reg (
       .clk_i,
       .rst_ni,
-      .clr_i      ( 1'b0 ),
+      .clr_i,
       .flush_i    ( 1'b0          ),
       .testmode_i ( 1'b0          ),
       .usage_o    (),
@@ -929,7 +937,7 @@ module mem_stream_to_banks_detailed #(
     ) i_dead_write_fifo (
       .clk_i,
       .rst_ni,
-      .clr_i      ( 1'b0 ),
+      .clr_i,
       .flush_i    ( 1'b0                             ),
       .testmode_i ( 1'b0                             ),
       .full_o     ( dead_write_fifo_full             ),
@@ -957,7 +965,7 @@ module mem_stream_to_banks_detailed #(
     ) i_ft_reg (
       .clk_i,
       .rst_ni,
-      .clr_i      ( 1'b0 ),
+      .clr_i,
       .flush_i    ( 1'b0                                              ),
       .testmode_i ( 1'b0                                              ),
       .usage_o    (),

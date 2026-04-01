@@ -44,6 +44,7 @@ module axi_lite_mux #(
 ) (
   input  logic                       clk_i,    // Clock
   input  logic                       rst_ni,   // Asynchronous reset active low
+  input  logic                       clr_i,    // Synchronous clear active high
   input  logic                       test_i,   // Test Mode enable
   // slave ports (AXI4-Lite inputs), connect master modules here
   input  axi_req_t  [NoSlvPorts-1:0] slv_reqs_i,
@@ -60,7 +61,7 @@ module axi_lite_mux #(
     ) i_aw_spill_reg (
       .clk_i   ( clk_i                    ),
       .rst_ni  ( rst_ni                   ),
-      .clr_i   ( 1'b0                    ),
+      .clr_i   ( clr_i                    ),
       .valid_i ( slv_reqs_i[0].aw_valid   ),
       .ready_o ( slv_resps_o[0].aw_ready  ),
       .data_i  ( slv_reqs_i[0].aw         ),
@@ -74,7 +75,7 @@ module axi_lite_mux #(
     ) i_w_spill_reg (
       .clk_i   ( clk_i                   ),
       .rst_ni  ( rst_ni                  ),
-      .clr_i   ( 1'b0                   ),
+      .clr_i   ( clr_i                   ),
       .valid_i ( slv_reqs_i[0].w_valid   ),
       .ready_o ( slv_resps_o[0].w_ready  ),
       .data_i  ( slv_reqs_i[0].w         ),
@@ -88,7 +89,7 @@ module axi_lite_mux #(
     ) i_b_spill_reg (
       .clk_i   ( clk_i                  ),
       .rst_ni  ( rst_ni                 ),
-      .clr_i   ( 1'b0                  ),
+      .clr_i   ( clr_i                  ),
       .valid_i ( mst_resp_i.b_valid     ),
       .ready_o ( mst_req_o.b_ready      ),
       .data_i  ( mst_resp_i.b           ),
@@ -102,7 +103,7 @@ module axi_lite_mux #(
     ) i_ar_spill_reg (
       .clk_i   ( clk_i                    ),
       .rst_ni  ( rst_ni                   ),
-      .clr_i   ( 1'b0                    ),
+      .clr_i   ( clr_i                    ),
       .valid_i ( slv_reqs_i[0].ar_valid   ),
       .ready_o ( slv_resps_o[0].ar_ready  ),
       .data_i  ( slv_reqs_i[0].ar         ),
@@ -116,7 +117,7 @@ module axi_lite_mux #(
     ) i_r_spill_reg (
       .clk_i   ( clk_i                  ),
       .rst_ni  ( rst_ni                 ),
-      .clr_i   ( 1'b0                  ),
+      .clr_i   ( clr_i                  ),
       .valid_i ( mst_resp_i.r_valid     ),
       .ready_o ( mst_req_o.r_ready      ),
       .data_i  ( mst_resp_i.r           ),
@@ -209,7 +210,7 @@ module axi_lite_mux #(
     ) i_aw_arbiter (
       .clk_i  ( clk_i          ),
       .rst_ni ( rst_ni         ),
-      .clr_i  ( 1'b0           ),
+      .clr_i  ( clr_i          ),
       .flush_i( 1'b0           ),
       .rr_i   ( '0             ),
       .req_i  ( slv_aw_valids  ),
@@ -253,7 +254,7 @@ module axi_lite_mux #(
       end
     end
 
-    `FFLARN(lock_aw_valid_q, lock_aw_valid_d, load_aw_lock, '0, clk_i, rst_ni)
+    `FFLARNC(lock_aw_valid_q, lock_aw_valid_d, load_aw_lock, clr_i, '0, clk_i, rst_ni)
 
     fifo_v3 #(
       .FALL_THROUGH ( FallThrough ),
@@ -262,7 +263,7 @@ module axi_lite_mux #(
     ) i_w_fifo (
       .clk_i     ( clk_i        ),
       .rst_ni    ( rst_ni       ),
-      .clr_i     ( 1'b0         ),
+      .clr_i     ( clr_i        ),
       .flush_i   ( 1'b0         ),
       .testmode_i( test_i       ),
       .full_o    ( w_fifo_full  ),
@@ -280,7 +281,7 @@ module axi_lite_mux #(
     ) i_aw_spill_reg (
       .clk_i   ( clk_i               ),
       .rst_ni  ( rst_ni              ),
-      .clr_i   ( 1'b0              ),
+      .clr_i   ( clr_i               ),
       .valid_i ( mst_aw_valid        ),
       .ready_o ( mst_aw_ready        ),
       .data_i  ( mst_aw_chan         ),
@@ -308,7 +309,7 @@ module axi_lite_mux #(
     ) i_b_fifo (
       .clk_i     ( clk_i        ),
       .rst_ni    ( rst_ni       ),
-      .clr_i     ( 1'b0         ),
+      .clr_i     ( clr_i        ),
       .flush_i   ( 1'b0         ),
       .testmode_i( test_i       ),
       .full_o    ( b_fifo_full  ),
@@ -326,7 +327,7 @@ module axi_lite_mux #(
     ) i_w_spill_reg (
       .clk_i   ( clk_i              ),
       .rst_ni  ( rst_ni             ),
-      .clr_i   ( 1'b0             ),
+      .clr_i   ( clr_i              ),
       .valid_i ( mst_w_valid        ),
       .ready_o ( mst_w_ready        ),
       .data_i  ( mst_w_chan         ),
@@ -352,7 +353,7 @@ module axi_lite_mux #(
     ) i_b_spill_reg (
       .clk_i   ( clk_i              ),
       .rst_ni  ( rst_ni             ),
-      .clr_i   ( 1'b0             ),
+      .clr_i   ( clr_i              ),
       .valid_i ( mst_resp_i.b_valid ),
       .ready_o ( mst_req_o.b_ready  ),
       .data_i  ( mst_resp_i.b       ),
@@ -378,7 +379,7 @@ module axi_lite_mux #(
     ) i_ar_arbiter (
       .clk_i  ( clk_i          ),
       .rst_ni ( rst_ni         ),
-      .clr_i  ( 1'b0           ),
+      .clr_i  ( clr_i          ),
       .flush_i( 1'b0           ),
       .rr_i   ( '0             ),
       .req_i  ( slv_ar_valids  ),
@@ -403,7 +404,7 @@ module axi_lite_mux #(
     ) i_r_fifo (
       .clk_i     ( clk_i        ),
       .rst_ni    ( rst_ni       ),
-      .clr_i     ( 1'b0         ),
+      .clr_i     ( clr_i        ),
       .flush_i   ( 1'b0         ),
       .testmode_i( test_i       ),
       .full_o    ( r_fifo_full  ),
@@ -421,7 +422,7 @@ module axi_lite_mux #(
     ) i_ar_spill_reg (
       .clk_i   ( clk_i               ),
       .rst_ni  ( rst_ni              ),
-      .clr_i   ( 1'b0              ),
+      .clr_i   ( clr_i               ),
       .valid_i ( mst_ar_valid        ),
       .ready_o ( mst_ar_ready        ),
       .data_i  ( mst_ar_chan         ),
@@ -447,7 +448,7 @@ module axi_lite_mux #(
     ) i_r_spill_reg (
       .clk_i   ( clk_i              ),
       .rst_ni  ( rst_ni             ),
-      .clr_i   ( 1'b0             ),
+      .clr_i   ( clr_i              ),
       .valid_i ( mst_resp_i.r_valid ),
       .ready_o ( mst_req_o.r_ready  ),
       .data_i  ( mst_resp_i.r       ),
@@ -489,6 +490,7 @@ module axi_lite_mux_intf #(
 ) (
   input  logic    clk_i,                // Clock
   input  logic    rst_ni,               // Asynchronous reset active low
+  input  logic    clr_i,                // Synchronous clear active high
   input  logic    test_i,               // Testmode enable
   AXI_LITE.Slave  slv [NoSlvPorts-1:0], // slave ports
   AXI_LITE.Master mst                   // master port
@@ -538,6 +540,7 @@ module axi_lite_mux_intf #(
   ) i_axi_mux (
     .clk_i,  // Clock
     .rst_ni, // Asynchronous reset active low
+    .clr_i,  // Synchronous clear active high
     .test_i, // Test Mode enable
     .slv_reqs_i  ( slv_reqs  ),
     .slv_resps_o ( slv_resps ),

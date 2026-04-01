@@ -98,6 +98,8 @@ module axi_iw_converter #(
   input  logic      clk_i,
   /// Asynchronous reset, active low
   input  logic      rst_ni,
+  /// Synchronous clear, active high
+  input  logic      clr_i,
   /// Slave port request
   input  slv_req_t  slv_req_i,
   /// Slave port response
@@ -138,6 +140,7 @@ module axi_iw_converter #(
       ) i_axi_id_remap (
         .clk_i,
         .rst_ni,
+        .clr_i,
         .slv_req_i  ( slv_req_i  ),
         .slv_resp_o ( slv_resp_o ),
         .mst_req_o  ( mst_req_o  ),
@@ -160,6 +163,7 @@ module axi_iw_converter #(
       ) i_axi_id_serialize (
         .clk_i,
         .rst_ni,
+        .clr_i,
         .slv_req_i  ( slv_req_i  ),
         .slv_resp_o ( slv_resp_o ),
         .mst_req_o  ( mst_req_o  ),
@@ -274,6 +278,7 @@ module axi_iw_converter_intf #(
 ) (
   input  logic   clk_i,
   input  logic   rst_ni,
+  input  logic   clr_i,
   AXI_BUS.Slave  slv,
   AXI_BUS.Master mst
 );
@@ -328,6 +333,7 @@ module axi_iw_converter_intf #(
   ) i_axi_iw_converter (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req  ),
     .slv_resp_o ( slv_resp ),
     .mst_req_o  ( mst_req  ),

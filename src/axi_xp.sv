@@ -84,6 +84,8 @@ module axi_xp #(
   input  logic                          clk_i,
   /// Asynchronous reset, active low
   input  logic                          rst_ni,
+  /// Synchronous clear, active high
+  input  logic                          clr_i,
   /// Test mode enable
   input  logic                          test_en_i,
   /// Slave ports request
@@ -135,6 +137,7 @@ module axi_xp #(
   ) i_xbar (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i                 ( test_en_i                               ),
     .slv_ports_req_i        ( slv_req_i                               ),
     .slv_ports_resp_o       ( slv_resp_o                              ),
@@ -158,6 +161,7 @@ module axi_xp #(
     ) i_axi_id_remap (
       .clk_i,
       .rst_ni,
+      .clr_i,
       .slv_req_i  ( xbar_req[i]   ),
       .slv_resp_o ( xbar_resp[i]  ),
       .mst_req_o  ( mst_req_o[i]  ),
@@ -192,6 +196,7 @@ import cf_math_pkg::idx_width;
 ) (
   input  logic                       clk_i,
   input  logic                       rst_ni,
+  input  logic                       clr_i,
   input  logic                       test_en_i,
   AXI_BUS.Slave                      slv_ports [NumSlvPorts-1:0],
   AXI_BUS.Master                     mst_ports [NumMstPorts-1:0],
@@ -245,6 +250,7 @@ import cf_math_pkg::idx_width;
   ) i_xp (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_en_i,
     .slv_req_i  (slv_reqs ),
     .slv_resp_o (slv_resps),

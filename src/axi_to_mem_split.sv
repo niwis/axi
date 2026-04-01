@@ -50,6 +50,8 @@ module axi_to_mem_split #(
   input logic                              clk_i,
   /// Asynchronous reset, active low.
   input logic                              rst_ni,
+  /// Synchronous clear, active high
+  input logic                              clr_i,
   /// Testmode enable
   input  logic                             test_i,
   /// The unit is busy handling an AXI4+ATOP request.
@@ -97,6 +99,7 @@ module axi_to_mem_split #(
   ) i_split_read_write (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i,
     .slv_req_i       ( axi_req_i                       ),
     .slv_ar_select_i ( 1'b0                            ),
@@ -121,6 +124,7 @@ module axi_to_mem_split #(
   ) i_axi_to_mem_read (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .busy_o       ( read_busy                        ),
     .axi_req_i    ( axi_read_req                     ),
     .axi_resp_o   ( axi_read_resp                    ),
@@ -148,6 +152,7 @@ module axi_to_mem_split #(
   ) i_axi_to_mem_write (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .busy_o       ( write_busy                                 ),
     .axi_req_i    ( axi_write_req                              ),
     .axi_resp_o   ( axi_write_resp                             ),
@@ -196,6 +201,8 @@ module axi_to_mem_split_intf #(
   input  logic                               clk_i,
   /// Asynchronous reset, active low.
   input  logic                               rst_ni,
+  /// Synchronous clear, active high
+  input  logic                               clr_i,
   /// Testmode enable
   input  logic                               test_i,
   /// See `axi_to_mem_split`, port `busy_o`.
@@ -246,6 +253,7 @@ module axi_to_mem_split_intf #(
   ) i_axi_to_mem_split (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i,
     .busy_o,
     .axi_req_i (axi_req),

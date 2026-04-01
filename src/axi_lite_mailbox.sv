@@ -31,6 +31,7 @@ module axi_lite_mailbox #(
 ) (
   input  logic             clk_i,       // Clock
   input  logic             rst_ni,      // Asynchronous reset active low
+  input  logic             clr_i,       // Synchronous clear active high
   input  logic             test_i,      // Testmode enable
   // slave ports [1:0]
   input  req_lite_t  [1:0] slv_reqs_i,
@@ -66,6 +67,7 @@ module axi_lite_mailbox #(
   ) i_slv_port_0 (
     .clk_i,   // Clock
     .rst_ni,  // Asynchronous reset active low
+    .clr_i,   // Synchronous clear active high
     // slave port
     .slv_req_i      ( slv_reqs_i[0]   ),
     .slv_resp_o     ( slv_resps_o[0]  ),
@@ -99,6 +101,7 @@ module axi_lite_mailbox #(
   ) i_slv_port_1 (
     .clk_i,   // Clock
     .rst_ni,  // Asynchronous reset active low
+    .clr_i,   // Synchronous clear active high
     // slave port
     .slv_req_i      ( slv_reqs_i[1]   ),
     .slv_resp_o     ( slv_resps_o[1]  ),
@@ -129,7 +132,7 @@ module axi_lite_mailbox #(
   ) i_mbox_0_to_1 (
     .clk_i,
     .rst_ni,
-    .clr_i     ( 1'b0                             ),
+    .clr_i,
     .testmode_i( test_i                            ),
     .flush_i   ( w_mbox_flush[0] | r_mbox_flush[1] ),
     .full_o    ( mbox_full[0]                      ),
@@ -150,7 +153,7 @@ module axi_lite_mailbox #(
   ) i_mbox_1_to_0 (
     .clk_i,
     .rst_ni,
-    .clr_i     ( 1'b0                             ),
+    .clr_i,
     .testmode_i( test_i                            ),
     .flush_i   ( w_mbox_flush[1] | r_mbox_flush[0] ),
     .full_o    ( mbox_full[1]                      ),
@@ -183,7 +186,7 @@ module axi_lite_mailbox #(
         end
       end
 
-      `FFLARN(irq_q, irq_d, update_irq, '0, clk_i, rst_ni)
+      `FFLARNC(irq_q, irq_d, update_irq, clr_i, '0, clk_i, rst_ni)
     end else begin : gen_irq_level
       assign irq_o[i] = (IrqActHigh) ? slv_irq[i] : ~slv_irq[i];
     end
@@ -215,6 +218,7 @@ module axi_lite_mailbox_slave #(
 ) (
   input  logic       clk_i,   // Clock
   input  logic       rst_ni,  // Asynchronous reset active low
+  input  logic       clr_i,   // Synchronous clear active high
   // slave port
   input  req_lite_t  slv_req_i,
   output resp_lite_t slv_resp_o,
@@ -294,11 +298,11 @@ module axi_lite_mailbox_slave #(
   logic       update_regs;        // register enable signal
 
   // register instantiation
-  `FFLARN(error_q, error_d, update_regs, '0, clk_i, rst_ni)
-  `FFLARN(wirqt_q, wirqt_d, update_regs, '0, clk_i, rst_ni)
-  `FFLARN(rirqt_q, rirqt_d, update_regs, '0, clk_i, rst_ni)
-  `FFLARN(irqs_q, irqs_d, update_regs, '0, clk_i, rst_ni)
-  `FFLARN(irqen_q, irqen_d, update_regs, '0, clk_i, rst_ni)
+  `FFLARNC(error_q, error_d, update_regs, clr_i, '0, clk_i, rst_ni)
+  `FFLARNC(wirqt_q, wirqt_d, update_regs, clr_i, '0, clk_i, rst_ni)
+  `FFLARNC(rirqt_q, rirqt_d, update_regs, clr_i, '0, clk_i, rst_ni)
+  `FFLARNC(irqs_q, irqs_d, update_regs, clr_i, '0, clk_i, rst_ni)
+  `FFLARNC(irqen_q, irqen_d, update_regs, clr_i, '0, clk_i, rst_ni)
 
   // Mailbox FIFO data assignments
   for (genvar i = 0; i < (AxiDataWidth/8); i++) begin : gen_w_mbox_data
@@ -510,7 +514,7 @@ module axi_lite_mailbox_slave #(
   ) i_b_chan_outp (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0              ),
+    .clr_i,
     .valid_i ( b_valid            ),
     .ready_o ( b_ready            ),
     .data_i  ( b_chan             ),
@@ -537,7 +541,7 @@ module axi_lite_mailbox_slave #(
   ) i_r_chan_outp (
     .clk_i,
     .rst_ni,
-    .clr_i   ( 1'b0              ),
+    .clr_i,
     .valid_i ( r_valid            ),
     .ready_o ( r_ready            ),
     .data_i  ( r_chan             ),
@@ -570,6 +574,7 @@ module axi_lite_mailbox_intf #(
 ) (
   input  logic         clk_i,      // Clock
   input  logic         rst_ni,     // Asynchronous reset active low
+  input  logic         clr_i,      // Synchronous clear active high
   input  logic         test_i,     // Testmode enable
   AXI_LITE.Slave       slv [1:0],  // slave ports [1:0]
   output logic   [1:0] irq_o,      // interrupt output for each port
@@ -604,6 +609,7 @@ module axi_lite_mailbox_intf #(
   ) i_axi_lite_mailbox (
     .clk_i,      // Clock
     .rst_ni,     // Asynchronous reset active low
+    .clr_i,      // Synchronous clear active high
     .test_i,     // Testmode enable
     // slave ports [1:0]
     .slv_reqs_i  ( slv_reqs  ),

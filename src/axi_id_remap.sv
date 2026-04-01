@@ -151,6 +151,7 @@ module axi_id_remap #(
   ) i_wr_table (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .free_o          ( wr_free                                 ),
     .free_oup_id_o   ( wr_free_oup_id                          ),
     .full_o          ( wr_full                                 ),
@@ -172,6 +173,7 @@ module axi_id_remap #(
   ) i_rd_table (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .free_o           ( rd_free                                                      ),
     .free_oup_id_o    ( rd_free_oup_id                                               ),
     .full_o           ( rd_full                                                      ),
@@ -347,10 +349,10 @@ module axi_id_remap #(
   end
 
   // Registers
-  `FFARN(ar_id_q, ar_id_d, '0, clk_i, rst_ni)
-  `FFARN(ar_prio_q, ar_prio_d, 1'b0, clk_i, rst_ni)
-  `FFARN(aw_id_q, aw_id_d, '0, clk_i, rst_ni)
-  `FFARN(state_q, state_d, Ready, clk_i, rst_ni)
+  `FFARNC(ar_id_q, ar_id_d, clr_i, '0, clk_i, rst_ni)
+  `FFARNC(ar_prio_q, ar_prio_d, clr_i, 1'b0, clk_i, rst_ni)
+  `FFARNC(aw_id_q, aw_id_d, clr_i, '0, clk_i, rst_ni)
+  `FFARNC(state_q, state_d, clr_i, Ready, clk_i, rst_ni)
 
   // pragma translate_off
   `ifndef VERILATOR
@@ -447,6 +449,8 @@ module axi_id_remap_table #(
   input  logic    clk_i,
   /// Asynchronous reset, active low
   input  logic    rst_ni,
+  /// Synchronous clear, active high
+  input  logic    clr_i,
 
   /// One bit per table entry / output ID that indicates whether the entry is free.
   output field_t  free_o,
@@ -551,7 +555,7 @@ module axi_id_remap_table #(
   end
 
   // Registers
-  `FFARN(table_q, table_d, '0, clk_i, rst_ni)
+  `FFARNC(table_q, table_d, clr_i, '0, clk_i, rst_ni)
 
   // Assertions
   // pragma translate_off
@@ -597,6 +601,7 @@ module axi_id_remap_intf #(
 ) (
   input logic     clk_i,
   input logic     rst_ni,
+  input logic     clr_i,
   AXI_BUS.Slave   slv,
   AXI_BUS.Master  mst
 );
@@ -645,6 +650,7 @@ module axi_id_remap_intf #(
   ) i_axi_id_remap (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req  ),
     .slv_resp_o ( slv_resp ),
     .mst_req_o  ( mst_req  ),

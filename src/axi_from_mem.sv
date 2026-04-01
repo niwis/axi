@@ -41,6 +41,8 @@ module axi_from_mem #(
   input  logic                    clk_i,
   /// Asynchronous reset, active low.
   input  logic                    rst_ni,
+  /// Clear request FIFO, active high.
+  input  logic                    clr_i,
   /// Memory slave port, request is active.
   input  logic                    mem_req_i,
   /// Memory slave port, request address.
@@ -93,6 +95,7 @@ module axi_from_mem #(
   ) i_axi_lite_from_mem (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .mem_req_i,
     .mem_addr_i,
     .mem_we_i,

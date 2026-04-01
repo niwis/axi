@@ -17,7 +17,8 @@
 /// A synthesis test bench which instantiates various adapter variants.
 module axi_synth_bench (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
 
   localparam int AXI_ADDR_WIDTH[6] = '{32, 64, 1, 2, 42, 129};
@@ -540,7 +541,8 @@ module synth_slice #(
   parameter int UW = -1
 )(
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
 
   AXI_BUS #(
@@ -566,6 +568,7 @@ module synth_slice #(
   ) a (
     .clk_i      (clk_i),
     .rst_ni     (rst_ni),
+    .clr_i      (clr_i),
     .testmode_i (1'b0),
     .slv        (a_full.Slave),
     .mst        (a_lite.Master)
@@ -590,7 +593,8 @@ module synth_axi_atop_filter #(
   parameter int unsigned AXI_MAX_WRITE_TXNS = 0
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
 
   AXI_BUS #(
@@ -613,6 +617,7 @@ module synth_axi_atop_filter #(
   ) dut (
     .clk_i  (clk_i),
     .rst_ni (rst_ni),
+    .clr_i  (clr_i),
     .slv    (upstream),
     .mst    (downstream)
   );
@@ -625,7 +630,8 @@ module synth_axi_lite_to_apb #(
   parameter int unsigned DataWidth   = 0
 ) (
   input logic clk_i,  // Clock
-  input logic rst_ni  // Asynchronous reset active low
+  input logic rst_ni, // Asynchronous reset active low
+  input logic clr_i   // Synchronous clear active high
 );
 
   typedef logic [31:0]            addr_t;
@@ -676,6 +682,7 @@ module synth_axi_lite_to_apb #(
   ) i_axi_lite_to_apb_dut (
     .clk_i           ( clk_i    ),
     .rst_ni          ( rst_ni   ),
+    .clr_i           ( clr_i    ),
     .axi_lite_req_i  ( axi_req  ),
     .axi_lite_resp_o ( axi_resp ),
     .apb_req_o       ( apb_req  ),
@@ -692,7 +699,8 @@ module synth_axi_cdc #(
   parameter int unsigned AXI_USER_WIDTH = 0
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
 
   AXI_BUS #(
@@ -732,7 +740,8 @@ module synth_axi_lite_xbar #(
   parameter int unsigned NoSlvMst = 32'd1
 ) (
   input logic clk_i,  // Clock
-  input logic rst_ni  // Asynchronous reset active low
+  input logic rst_ni, // Asynchronous reset active low
+  input logic clr_i   // Synchronous clear active high
 );
   typedef logic [32'd32-1:0]   addr_t;
   typedef logic [32'd32-1:0]   data_t;
@@ -776,6 +785,7 @@ module synth_axi_lite_xbar #(
   ) i_xbar_dut (
     .clk_i                 ( clk_i     ),
     .rst_ni                ( rst_ni    ),
+    .clr_i                 ( clr_i     ),
     .test_i                ( test      ),
     .slv_ports_req_i       ( mst_reqs  ),
     .slv_ports_resp_o      ( mst_resps ),
@@ -793,7 +803,8 @@ module synth_axi_lite_mailbox #(
   parameter bit          IRQ_ACT_HIGH  = 1'b0
 ) (
   input logic clk_i,  // Clock
-  input logic rst_ni  // Asynchronous reset active low
+  input logic rst_ni, // Asynchronous reset active low
+  input logic clr_i   // Synchronous clear active high
 );
   typedef logic [32'd32-1:0]   addr_t;
 
@@ -815,6 +826,7 @@ module synth_axi_lite_mailbox #(
   ) i_axi_lite_mailbox (
     .clk_i       ( clk_i     ), // Clock
     .rst_ni      ( rst_ni    ), // Asynchronous reset active low
+    .clr_i       ( clr_i     ), // Synchronous clear active high
     .test_i      ( test      ), // Testmode enable
     // slave ports [1:0]
     .slv         ( slv       ),
@@ -831,7 +843,8 @@ module synth_axi_isolate #(
   parameter int unsigned AxiUserWidth = 32'd0   // AXI user width
 ) (
   input clk_i,
-  input rst_ni
+  input rst_ni,
+  input clr_i
 );
 
   AXI_BUS #(
@@ -852,6 +865,7 @@ module synth_axi_isolate #(
   ) i_axi_isolate_dut (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv        ( axi[0]   ), // slave port
     .mst        ( axi[1]   ), // master port
     .isolate_i  ( isolate  ), // isolate master port from slave port
@@ -905,7 +919,8 @@ module synth_axi_serializer #(
   parameter int unsigned AxiUserWidth = 32'd0   // AXI user width
 ) (
   input clk_i,
-  input rst_ni
+  input rst_ni,
+  input clr_i
 );
 
   AXI_BUS #(
@@ -925,6 +940,7 @@ module synth_axi_serializer #(
   ) i_axi_isolate_dut (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv        ( axi[0]   ), // slave port
     .mst        ( axi[1]   )  // master port
   );
@@ -936,7 +952,8 @@ module synth_axi_lite_regs #(
   parameter int unsigned AXI_DATA_WIDTH = 32'd0
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   typedef logic [7:0] byte_t;
 
@@ -960,6 +977,7 @@ module synth_axi_lite_regs #(
   ) i_axi_lite_regs (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv         ( slv         ),
     .wr_active_o ( wr_active   ),
     .rd_active_o ( rd_active   ),
@@ -982,7 +1000,8 @@ module synth_axi_iw_converter # (
   parameter int unsigned AxiUserWidth = 32'd0
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   AXI_BUS #(
     .AXI_ADDR_WIDTH ( AxiAddrWidth      ),
@@ -1011,6 +1030,7 @@ module synth_axi_iw_converter # (
   ) i_axi_iw_converter_dut (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv     ( upstream   ),
     .mst     ( downstream )
   );
@@ -1023,7 +1043,8 @@ module synth_axi_to_mem_banked #(
   parameter int unsigned BankAddrWidth = 32'd0
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   localparam int unsigned AxiIdWidth    = 32'd10;
   localparam int unsigned AxiAddrWidth  = 32'd64;
@@ -1070,6 +1091,7 @@ module synth_axi_to_mem_banked #(
   ) i_axi_to_mem_banked_intf (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i            ( test            ),
     .slv               ( axi             ),
     .mem_req_o         ( mem_req         ),
@@ -1091,7 +1113,8 @@ module synth_axi_lite_dw_converter #(
   parameter int unsigned AXI_MST_PORT_DATA_WIDTH = 32'd0
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
 
   localparam int unsigned AXI_ADDR_WIDTH = 32'd64;
@@ -1113,6 +1136,7 @@ module synth_axi_lite_dw_converter #(
   ) i_axi_lite_dw_converter_intf (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv    ( slv_intf ),
     .mst    ( mst_intf )
   );
@@ -1129,7 +1153,8 @@ module synth_axi_burst_splitter #(
   parameter int unsigned UserWidth    = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
 
   `AXI_TYPEDEF_ALL(axi,
@@ -1157,6 +1182,7 @@ module synth_axi_burst_splitter #(
   ) i_axi_burst_splitter (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req  ),
     .slv_resp_o ( slv_resp ),
     .mst_req_o  ( mst_req  ),
@@ -1176,7 +1202,8 @@ module synth_axi_burst_splitter_gran #(
   parameter int unsigned UserWidth    = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
 
   `AXI_TYPEDEF_ALL(axi,
@@ -1212,6 +1239,7 @@ module synth_axi_burst_splitter_gran #(
   ) i_axi_burst_splitter_gran (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .len_limit_i ( len_limit ),
     .slv_req_i   ( slv_req   ),
     .slv_resp_o  ( slv_resp  ),
@@ -1230,7 +1258,8 @@ module synth_axi_bus_compare #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
 
   `AXI_TYPEDEF_ALL(axi,
@@ -1286,7 +1315,8 @@ module synth_axi_xbar #(
   parameter int unsigned UserWidth  = 32'd4
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   localparam int unsigned MstIdWidth       = SlvIdWidth + (NoSlvPorts > 1 ? $clog2(NoSlvPorts) : 0);
   localparam int unsigned MstPortsIdxWidth = (NoMstPorts > 1) ? $clog2(NoMstPorts) : 1;
@@ -1347,6 +1377,7 @@ module synth_axi_xbar #(
   ) i_axi_xbar (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i                ( test_i                ),
     .slv_ports_req_i       ( slv_ports_req_i       ),
     .slv_ports_resp_o      ( slv_ports_resp_o      ),
@@ -1367,7 +1398,8 @@ module synth_axi_cut #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -1391,6 +1423,7 @@ module synth_axi_cut #(
   ) i_axi_cut (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req_i  ),
     .slv_resp_o ( slv_resp_o ),
     .mst_req_o  ( mst_req_o  ),
@@ -1407,7 +1440,8 @@ module synth_axi_multicut #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -1431,6 +1465,7 @@ module synth_axi_multicut #(
   ) i_axi_multicut (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req_i  ),
     .slv_resp_o ( slv_resp_o ),
     .mst_req_o  ( mst_req_o  ),
@@ -1447,7 +1482,8 @@ module synth_axi_fifo #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -1472,6 +1508,7 @@ module synth_axi_fifo #(
   ) i_axi_fifo (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i     ( test_i    ),
     .slv_req_i  ( slv_req_i  ),
     .slv_resp_o ( slv_resp_o ),
@@ -1490,7 +1527,8 @@ module synth_axi_demux #(
   parameter int unsigned UserWidth  = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   localparam int unsigned SelectWidth = (NoMstPorts > 1) ? $clog2(NoMstPorts) : 1;
   typedef logic [SelectWidth-1:0] select_t;
@@ -1523,6 +1561,7 @@ module synth_axi_demux #(
   ) i_axi_demux (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i           ( test_i           ),
     .slv_req_i        ( slv_req_i        ),
     .slv_aw_select_i  ( slv_aw_select_i  ),
@@ -1543,7 +1582,8 @@ module synth_axi_demux_simple #(
   parameter int unsigned UserWidth  = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   localparam int unsigned SelectWidth = (NoMstPorts > 1) ? $clog2(NoMstPorts) : 1;
   typedef logic [SelectWidth-1:0] select_t;
@@ -1571,6 +1611,7 @@ module synth_axi_demux_simple #(
   ) i_axi_demux_simple (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i           ( test_i           ),
     .slv_req_i        ( slv_req_i        ),
     .slv_aw_select_i  ( slv_aw_select_i  ),
@@ -1590,7 +1631,8 @@ module synth_axi_mux #(
   parameter int unsigned UserWidth  = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   localparam int unsigned MstIdWidth = SlvIdWidth + (NoSlvPorts > 1 ? $clog2(NoSlvPorts) : 0);
 
@@ -1632,6 +1674,7 @@ module synth_axi_mux #(
   ) i_axi_mux (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i      ( test_i     ),
     .slv_reqs_i  ( slv_reqs_i ),
     .slv_resps_o ( slv_resps_o),
@@ -1650,7 +1693,8 @@ module synth_axi_dw_converter #(
   parameter int unsigned AxiMaxReads         = 32'd4
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(slv_axi,
     logic [AxiAddrWidth-1:0],
@@ -1690,6 +1734,7 @@ module synth_axi_dw_converter #(
   ) i_axi_dw_converter (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req_i  ),
     .slv_resp_o ( slv_resp_o ),
     .mst_req_o  ( mst_req_o  ),
@@ -1707,7 +1752,8 @@ module synth_axi_throttle #(
   parameter int unsigned UserWidth       = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -1732,6 +1778,7 @@ module synth_axi_throttle #(
   ) i_axi_throttle (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .req_i      ( req_i      ),
     .rsp_o      ( rsp_o      ),
     .req_o      ( req_o      ),
@@ -1751,7 +1798,8 @@ module synth_axi_inval_filter #(
   parameter int unsigned UserWidth   = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -1776,6 +1824,7 @@ module synth_axi_inval_filter #(
   ) i_axi_inval_filter (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .en_i          ( en_i          ),
     .slv_req_i     ( slv_req_i     ),
     .slv_resp_o    ( slv_resp_o    ),
@@ -1797,7 +1846,8 @@ module synth_axi_id_serialize #(
   parameter int unsigned UserWidth            = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(slv_axi,
     logic [AddrWidth-1:0],
@@ -1833,6 +1883,7 @@ module synth_axi_id_serialize #(
   ) i_axi_id_serialize (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req_i  ),
     .slv_resp_o ( slv_resp_o ),
     .mst_req_o  ( mst_req_o  ),
@@ -1851,7 +1902,8 @@ module synth_axi_id_remap #(
   parameter int unsigned UserWidth            = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(slv_axi,
     logic [AddrWidth-1:0],
@@ -1883,6 +1935,7 @@ module synth_axi_id_remap #(
   ) i_axi_id_remap (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req_i  ),
     .slv_resp_o ( slv_resp_o ),
     .mst_req_o  ( mst_req_o  ),
@@ -1972,7 +2025,8 @@ module synth_axi_demux_id_counters #(
   parameter int unsigned NoMstPorts   = 32'd4
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   localparam int unsigned SelectWidth = $clog2(NoMstPorts);
   typedef logic [SelectWidth-1:0] mst_port_select_t;
@@ -1997,6 +2051,7 @@ module synth_axi_demux_id_counters #(
   ) i_axi_demux_id_counters (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .lookup_axi_id_i              ( lookup_axi_id_i              ),
     .lookup_mst_select_o          ( lookup_mst_select_o          ),
     .lookup_mst_select_occupied_o ( lookup_mst_select_occupied_o ),
@@ -2021,7 +2076,8 @@ module synth_axi_to_mem #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -2057,6 +2113,7 @@ module synth_axi_to_mem #(
   ) i_axi_to_mem (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .busy_o       ( busy_o      ),
     .axi_req_i    ( axi_req_i   ),
     .axi_resp_o   ( axi_resp_o  ),
@@ -2081,7 +2138,8 @@ module synth_axi_to_mem_interleaved #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -2117,6 +2175,7 @@ module synth_axi_to_mem_interleaved #(
   ) i_axi_to_mem_interleaved (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i       ( test_i      ),
     .busy_o       ( busy_o      ),
     .axi_req_i    ( axi_req_i   ),
@@ -2142,7 +2201,8 @@ module synth_axi_to_mem_split #(
   parameter int unsigned UserWidth    = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   localparam int unsigned NumMemPorts = 2 * AxiDataWidth / MemDataWidth;
 
@@ -2180,6 +2240,7 @@ module synth_axi_to_mem_split #(
   ) i_axi_to_mem_split (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i       ( test_i      ),
     .busy_o       ( busy_o      ),
     .axi_req_i    ( axi_req_i   ),
@@ -2205,7 +2266,8 @@ module synth_axi_to_detailed_mem #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -2253,6 +2315,7 @@ module synth_axi_to_detailed_mem #(
   ) i_axi_to_detailed_mem (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .busy_o       ( busy_o       ),
     .axi_req_i    ( axi_req_i    ),
     .axi_resp_o   ( axi_resp_o   ),
@@ -2287,7 +2350,8 @@ module synth_axi_from_mem #(
   parameter int unsigned UserWidth    = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AxiAddrWidth-1:0],
@@ -2320,6 +2384,7 @@ module synth_axi_from_mem #(
   ) i_axi_from_mem (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .mem_req_i       ( mem_req_i       ),
     .mem_addr_i      ( mem_addr_i      ),
     .mem_we_i        ( mem_we_i        ),
@@ -2344,7 +2409,8 @@ module synth_axi_lite_from_mem #(
   parameter int unsigned DataWidth    = 32'd32
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_LITE_TYPEDEF_ALL(lite,
     logic [AxiAddrWidth-1:0],
@@ -2373,6 +2439,7 @@ module synth_axi_lite_from_mem #(
   ) i_axi_lite_from_mem (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .mem_req_i       ( mem_req_i       ),
     .mem_addr_i      ( mem_addr_i      ),
     .mem_we_i        ( mem_we_i        ),
@@ -2397,7 +2464,8 @@ module synth_axi_interleaved_xbar #(
   parameter int unsigned UserWidth  = 32'd4
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   localparam int unsigned MstIdWidth       = SlvIdWidth + (NoSlvPorts > 1 ? $clog2(NoSlvPorts) : 0);
   localparam int unsigned MstPortsIdxWidth = (NoMstPorts > 1) ? $clog2(NoMstPorts) : 1;
@@ -2459,6 +2527,7 @@ module synth_axi_interleaved_xbar #(
   ) i_axi_interleaved_xbar (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i                  ( test_i                  ),
     .slv_ports_req_i         ( slv_ports_req_i         ),
     .slv_ports_resp_o        ( slv_ports_resp_o        ),
@@ -2482,7 +2551,8 @@ module synth_axi_xp #(
   parameter int unsigned NumAddrRules = NumMstPorts
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -2536,6 +2606,7 @@ module synth_axi_xp #(
   ) i_axi_xp (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_en_i  ( test_en_i  ),
     .slv_req_i  ( slv_req_i  ),
     .slv_resp_o ( slv_resp_o ),
@@ -2555,7 +2626,8 @@ module synth_axi_burst_unwrap #(
   parameter int unsigned UserWidth    = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -2579,6 +2651,7 @@ module synth_axi_burst_unwrap #(
   ) i_axi_burst_unwrap (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req_i  ),
     .slv_resp_o ( slv_resp_o ),
     .mst_req_o  ( mst_req_o  ),
@@ -2596,7 +2669,8 @@ module synth_axi_delayer #(
   parameter int unsigned FixedDelayOutput = 32'd1
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -2621,6 +2695,7 @@ module synth_axi_delayer #(
   ) i_axi_delayer (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req_i  ),
     .slv_resp_o ( slv_resp_o ),
     .mst_req_o  ( mst_req_o  ),
@@ -2636,7 +2711,8 @@ module synth_axi_rw_split #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -2656,6 +2732,7 @@ module synth_axi_rw_split #(
   ) i_axi_rw_split (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i       ( slv_req_i       ),
     .slv_resp_o      ( slv_resp_o      ),
     .mst_read_req_o  ( mst_read_req_o  ),
@@ -2674,7 +2751,8 @@ module synth_axi_zero_mem #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -2697,6 +2775,7 @@ module synth_axi_zero_mem #(
   ) i_axi_zero_mem (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .busy_o     ( busy_o     ),
     .axi_req_i  ( axi_req_i  ),
     .axi_resp_o ( axi_resp_o )
@@ -2711,7 +2790,8 @@ module synth_axi_lfsr #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -2736,6 +2816,7 @@ module synth_axi_lfsr #(
   ) i_axi_lfsr (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .testmode_i    ( testmode_i    ),
     .req_i         ( req_i         ),
     .rsp_o         ( rsp_o         ),
@@ -2754,7 +2835,8 @@ module synth_axi_lite_lfsr #(
   parameter int unsigned AddrWidth = 32'd64
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_LITE_TYPEDEF_ALL(lite,
     logic [AddrWidth-1:0],
@@ -2774,6 +2856,7 @@ module synth_axi_lite_lfsr #(
   ) i_axi_lite_lfsr (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .testmode_i    ( testmode_i    ),
     .req_i         ( req_i         ),
     .rsp_o         ( rsp_o         ),
@@ -2796,7 +2879,8 @@ module synth_axi_slave_compare #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -2847,7 +2931,8 @@ module synth_axi_fifo_delay_dyn #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   localparam int unsigned DelayWidth = $clog2(MaxDelay) + 1;
 
@@ -2874,6 +2959,7 @@ module synth_axi_fifo_delay_dyn #(
   ) i_axi_fifo_delay_dyn (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .aw_delay_i ( aw_delay_i ),
     .w_delay_i  ( w_delay_i  ),
     .b_delay_i  ( b_delay_i  ),
@@ -2894,7 +2980,8 @@ module synth_axi_err_slv #(
   parameter int unsigned UserWidth  = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -2914,6 +3001,7 @@ module synth_axi_err_slv #(
   ) i_axi_err_slv (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i     ( test_i     ),
     .slv_req_i  ( slv_req_i  ),
     .slv_resp_o ( slv_resp_o )
@@ -2929,7 +3017,8 @@ module synth_axi_cdc_src #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -2997,7 +3086,8 @@ module synth_axi_cdc_dst #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -3064,7 +3154,8 @@ module synth_axi_lite_demux #(
   parameter int unsigned DataWidth  = 32'd32
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   localparam int unsigned SelectWidth = (NoMstPorts > 1) ? $clog2(NoMstPorts) : 1;
   typedef logic [SelectWidth-1:0] select_t;
@@ -3094,6 +3185,7 @@ module synth_axi_lite_demux #(
   ) i_axi_lite_demux (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i           ( test_i           ),
     .slv_req_i        ( slv_req_i        ),
     .slv_aw_select_i  ( slv_aw_select_i  ),
@@ -3112,7 +3204,8 @@ module synth_axi_lite_mux #(
   parameter int unsigned DataWidth  = 32'd32
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_LITE_TYPEDEF_ALL(lite,
     logic [AddrWidth-1:0],
@@ -3138,6 +3231,7 @@ module synth_axi_lite_mux #(
   ) i_axi_lite_mux (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i      ( test_i      ),
     .slv_reqs_i  ( slv_reqs_i  ),
     .slv_resps_o ( slv_resps_o ),
@@ -3153,7 +3247,8 @@ module synth_axi_rw_join #(
   parameter int unsigned UserWidth = 32'd8
 ) (
   input logic clk_i,
-  input logic rst_ni
+  input logic rst_ni,
+  input logic clr_i
 );
   `AXI_TYPEDEF_ALL(axi,
     logic [AddrWidth-1:0],
@@ -3173,6 +3268,7 @@ module synth_axi_rw_join #(
   ) i_axi_rw_join (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_read_req_i   ( slv_read_req_i   ),
     .slv_read_resp_o  ( slv_read_resp_o  ),
     .slv_write_req_i  ( slv_write_req_i  ),

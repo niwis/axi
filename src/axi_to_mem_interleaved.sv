@@ -47,6 +47,8 @@ module axi_to_mem_interleaved #(
   input  logic                           clk_i,
   /// Asynchronous reset, active low.
   input  logic                           rst_ni,
+  /// Synchronous clear, active high
+  input  logic                           clr_i,
   /// Testmode enable
   input  logic                           test_i,
   /// The unit is busy handling an AXI4+ATOP request.
@@ -113,6 +115,7 @@ module axi_to_mem_interleaved #(
   ) i_split_read_write (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i,
     .slv_req_i       ( axi_req_i                ),
     .slv_ar_select_i ( 1'b0                     ),
@@ -135,6 +138,7 @@ module axi_to_mem_interleaved #(
   ) i_axi_to_mem_write (
     .clk_i        ( clk_i            ),
     .rst_ni       ( rst_ni           ),
+    .clr_i        ( clr_i            ),
     .busy_o       ( w_busy           ),
     .axi_req_i    ( w_axi_req        ),
     .axi_resp_o   ( w_axi_resp       ),
@@ -162,6 +166,7 @@ module axi_to_mem_interleaved #(
   ) i_axi_to_mem_read (
     .clk_i        ( clk_i            ),
     .rst_ni       ( rst_ni           ),
+    .clr_i        ( clr_i            ),
     .busy_o       ( r_busy           ),
     .axi_req_i    ( r_axi_req        ),
     .axi_resp_o   ( r_axi_resp       ),
@@ -227,7 +232,7 @@ module axi_to_mem_interleaved #(
     ) i_rr_arb_tree (
       .clk_i    ( clk_i                          ),
       .rst_ni   ( rst_ni                         ),
-      .clr_i    ( 1'b0                           ),
+      .clr_i    ( clr_i                          ),
       .flush_i  ( 1'b0                           ),
       .rr_i     (  '0                            ),
       .req_i    ( { r_mem_req[i], w_mem_req[i] } ),
@@ -246,7 +251,7 @@ module axi_to_mem_interleaved #(
     ) i_fifo_v3_response_trgt_store (
       .clk_i      ( clk_i                       ),
       .rst_ni     ( rst_ni                      ),
-      .clr_i      ( 1'b0                        ),
+      .clr_i      ( clr_i                       ),
       .flush_i    ( 1'b0                        ),
       .testmode_i ( 1'b0                        ),
       .full_o     ( fifo_full[i]                ),
@@ -295,6 +300,8 @@ module axi_to_mem_interleaved_intf #(
   input  logic                          clk_i,
   /// Asynchronous reset, active low
   input  logic                          rst_ni,
+  /// Synchronous clear, active high
+  input  logic                          clr_i,
   /// Testmode enable
   input  logic                          test_i,
   /// Status output, busy flag of `axi_to_mem`
@@ -352,6 +359,7 @@ module axi_to_mem_interleaved_intf #(
   ) i_axi_to_mem_interleaved (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i,
     .busy_o,
     .axi_req_i  ( mem_axi_req  ),

@@ -35,6 +35,8 @@ module axi_serializer #(
   input  logic      clk_i,
   /// Asynchronous reset, active low
   input  logic      rst_ni,
+  /// Synchronous clear, active high
+  input  logic      clr_i,
   /// Slave port request
   input  axi_req_t  slv_req_i,
   /// Slave port response
@@ -153,7 +155,7 @@ module axi_serializer #(
   ) i_rd_id_fifo (
     .clk_i,
     .rst_ni,
-    .clr_i      ( 1'b0          ),
+    .clr_i,
     .flush_i    ( 1'b0          ),
     .testmode_i ( 1'b0          ),
     .data_i     ( ar_id         ),
@@ -174,7 +176,7 @@ module axi_serializer #(
   ) i_wr_id_fifo (
     .clk_i,
     .rst_ni,
-    .clr_i      ( 1'b0          ),
+    .clr_i,
     .flush_i    ( 1'b0            ),
     .testmode_i ( 1'b0            ),
     .data_i     ( slv_req_i.aw.id ),
@@ -188,7 +190,7 @@ module axi_serializer #(
   // Assign as this condition is needed in FSM
   assign wr_fifo_pop = slv_resp_o.b_valid & slv_req_i.b_ready;
 
-  `FFARN(state_q, state_d, AtopIdle, clk_i, rst_ni)
+  `FFARNC(state_q, state_d, clr_i, AtopIdle, clk_i, rst_ni)
 
 // pragma translate_off
 `ifndef VERILATOR
@@ -242,6 +244,8 @@ module axi_serializer_intf #(
   input  logic    clk_i,
   /// Asynchronous reset, active low
   input  logic    rst_ni,
+  /// Synchronous clear, active high
+  input  logic    clr_i,
   /// AXI4+ATOP Slave modport
   AXI_BUS.Slave   slv,
   /// AXI4+ATOP Master modport
@@ -276,6 +280,7 @@ module axi_serializer_intf #(
   ) i_axi_serializer (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .slv_req_i  ( slv_req  ),
     .slv_resp_o ( slv_resp ),
     .mst_req_o  ( mst_req  ),

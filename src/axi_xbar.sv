@@ -68,6 +68,8 @@ import cf_math_pkg::idx_width;
   input  logic                                                          clk_i,
   /// Asynchronous reset, active low.
   input  logic                                                          rst_ni,
+  /// Synchronous clear, active high.
+  input  logic                                                          clr_i,
   /// Testmode enable, active high.
   input  logic                                                          test_i,
   /// AXI4+ATOP requests to the slave ports.
@@ -109,6 +111,7 @@ import cf_math_pkg::idx_width;
   ) i_xbar_unmuxed (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i,
     .slv_ports_req_i,
     .slv_ports_resp_o,
@@ -146,6 +149,7 @@ import cf_math_pkg::idx_width;
     ) i_axi_mux (
       .clk_i,   // Clock
       .rst_ni,  // Asynchronous reset active low
+      .clr_i,   // Synchronous clear, active high
       .test_i,  // Test Mode enable
       .slv_reqs_i  ( mst_reqs[i]         ),
       .slv_resps_o ( mst_resps[i]        ),
@@ -172,6 +176,7 @@ import cf_math_pkg::idx_width;
 ) (
   input  logic                                                      clk_i,
   input  logic                                                      rst_ni,
+  input  logic                                                      clr_i,
   input  logic                                                      test_i,
   AXI_BUS.Slave                                                     slv_ports [Cfg.NoSlvPorts-1:0],
   AXI_BUS.Master                                                    mst_ports [Cfg.NoMstPorts-1:0],
@@ -239,6 +244,7 @@ import cf_math_pkg::idx_width;
   ) i_xbar (
     .clk_i,
     .rst_ni,
+    .clr_i,
     .test_i,
     .slv_ports_req_i  (slv_reqs ),
     .slv_ports_resp_o (slv_resps),

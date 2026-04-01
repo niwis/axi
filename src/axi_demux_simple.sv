@@ -242,7 +242,7 @@ module axi_demux_simple #(
     ) i_counter_open_w (
       .clk_i,
       .rst_ni,
-      .clr_i      ( clr_i                 ),
+      .clr_i,
       .en_i       ( w_cnt_up ^ w_cnt_down ),
       .load_i     ( 1'b0                  ),
       .down_i     ( w_cnt_down            ),
